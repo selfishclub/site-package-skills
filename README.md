@@ -4,9 +4,9 @@
 
 | 순서 | 스킬 | 이렇게 말하세요 | 남는 것 |
 |---|---|---|---|
-| STEP 2 | [SEO·GEO PRD](site-prd/SKILL.md) | 「사이트 PRD 써 줘」 | `prd.md` 한 장 |
-| STEP 4 | [색인 · 측정](site-index-measure/SKILL.md) | 당일 「색인 등록 도와줘」 · 2~4주 뒤 「측정해 줘」 | 구글 · 네이버 등록, 점검 리포트 |
-| STEP 5 | [유입 어드민](site-utm-admin/SKILL.md) | 「유입 어드민 붙여 줘」 | UTM 링크, `/admin` |
+| STEP 2 | [SEO·GEO PRD](site-prd/README.md) | 「사이트 PRD 써 줘」 | `prd.md` 한 장 |
+| STEP 4 | [색인 · 측정](site-index-measure/README.md) | 당일 「색인 등록 도와줘」 · 2~4주 뒤 「측정해 줘」 | 구글 · 네이버 등록, 점검 리포트 |
+| STEP 5 | [유입 어드민](site-utm-admin/README.md) | 「유입 어드민 붙여 줘」 | UTM 링크, `/admin` |
 
 첫 스킬이 만든 `prd.md`를 나머지 둘이 이어서 읽습니다. 손님 질문 3개는 측정 질문이 되고, 알릴 곳은 UTM 링크의 채널이 됩니다.
 
