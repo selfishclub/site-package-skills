@@ -6,6 +6,7 @@
 ## 기본 선택
 - **Next.js(App Router, TypeScript) + Vercel.** 처음 받은 HTML에 글자가 들어 있고, 나중에 어드민을 같은 사이트에 붙일 수 있다.
 - **`package.json`이 없으면 `scripts/start-site.mjs`로 이 폴더에 바로 만든다.** `sources.md`와 `prd.md`가 있는 폴더에서는 `create-next-app`이 「파일이 겹친다」며 멈춘다. 재료를 옮기거나 지우지 않는다. 폴더 이름이 한글이어도 된다. 이미 코드가 있으면 그 방식을 읽고 이어서 만든다.
+- `start-site.mjs`가 `AGENTS.md`에 「이 사이트에서 쓰는 스킬」을 적어 둔다. 지우지 않는다. 새 채팅에서도 어드민과 색인 등록을 맞는 스킬로 잇게 해 준다. 사이트 코드가 이미 있던 폴더라 이 스크립트를 안 돌렸으면 같은 내용을 `AGENTS.md`에 더한다.
 - 뼈대에 들어 있는 `AGENTS.md`가 `node_modules/next/dist/docs/`를 보라고 하면 쓰려는 기능의 문서만 짧게 본다. 없으면 그냥 만들고 빌드로 확인한다.
 - 꾸미는 도구는 이미 쓰는 것을 따르고, 없으면 일반 CSS나 Tailwind 중 하나만 쓴다.
 - 본문은 서버에서 그린다. `"use client"`는 누르면 움직이는 작은 조각에만 쓴다.

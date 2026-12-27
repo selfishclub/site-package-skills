@@ -26,6 +26,7 @@
 - SQL에 세 줄이 다 있어야 한다: `enable row level security`, `revoke all … from anon, authenticated`, `grant … to service_role`. 정책은 추가하지 않는다.
 - 브라우저에서 Supabase를 바로 부르지 않는다. 늘 내 사이트 서버를 거친다.
 - 칸 하나가 고장 나도 유입은 보여야 한다. 읽기를 `try`로 감싸고 못 읽으면 한 줄로 알린다.
+- `export const dynamic`을 쓰지 않는다. 새 Next.js 설정(cacheComponents)에서 빌드가 멈춘다. 어드민 화면은 이미 열 때마다 새로 읽는다.
 - 주소나 폼에서 온 번호는 숫자인지 보고 쓴다. 글자 수를 정해 자른다.
 - 손님 글을 사이트에 보일 때는 내가 확인한 것만 보이게 한다. 후기를 지어내거나 대신 쓰지 않는다.
 - 다 되면 `npm run build`, 나가기를 누른 화면에서 그 내용이 안 보이는지 확인한다.

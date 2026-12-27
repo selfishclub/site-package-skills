@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { isLoggedIn, isPasswordReady, MIN_LENGTH } from "../../lib/inflow/auth";
 import { KIND_LABEL, type Kind } from "../../lib/inflow/classify";
 import { getSummary, type Summary } from "../../lib/inflow/db";
@@ -11,7 +13,6 @@ import Table, { name, spot, time } from "./Table";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = { title: "내 사이트 어드민", robots: { index: false, follow: false } };
-export const dynamic = "force-dynamic";
 
 const PERIODS = [["7", "7일"], ["30", "30일"], ["0", "전체"]] as const;
 const KINDS: Kind[] = ["link", "ai", "search", "social", "referral", "direct"];
@@ -25,7 +26,15 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ days?: string | string[] }> }) {
+type Props = { searchParams: Promise<{ days?: string | string[] }> };
+
+// 새 Next.js는 cacheComponents가 켜져 있어서, 열 때마다 새로 읽는 화면은 Suspense 안에 둔다. 꺼진 사이트에서도 똑같이 돈다
+export default function AdminPage(props: Props) {
+  return <Suspense fallback={<main className={s.page}><p>불러오는 중이에요…</p></main>}><Admin {...props} /></Suspense>;
+}
+
+async function Admin({ searchParams }: Props) {
+  await connection(); // 미리 만들어 두지 않고 열 때마다 새로 읽는다
   if (!isPasswordReady()) {
     return (
       <main className={s.page}>

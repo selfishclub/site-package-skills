@@ -47,6 +47,18 @@ fs.rmSync(TMP, { recursive: true, force: true });
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 pkg.name = name;
 fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+// 스킬이 많이 깔린 컴퓨터의 코덱스는 스킬 설명을 못 읽는다. 다음 일을 어느 스킬로 할지 이 폴더에 적어 둔다
+const GUIDE = `
+# 이 사이트에서 쓰는 스킬
+
+아래 일을 부탁받으면 새로 짜지 말고, 먼저 그 스킬의 SKILL.md를 읽고 그대로 따른다. 코덱스는 ~/.agents/skills/, 클로드 코드는 ~/.claude/skills/ 에 있다.
+
+- 어드민, 관리자 페이지, UTM 링크, 방문 경로, 신청 목록: site-utm-admin
+- 구글과 네이버 색인 등록, 사이트 점검, 매주 측정, 도메인 바꾸기: site-index-measure
+- PRD, 글 고치기, 사이트 만들기, 공개, 이어서 하기: site-prd
+`;
+const guide = fs.existsSync("AGENTS.md") ? fs.readFileSync("AGENTS.md", "utf8") : "";
+if (!guide.includes("site-utm-admin")) fs.writeFileSync("AGENTS.md", `${guide.trimEnd()}\n${GUIDE}`.trimStart());
 if (!fs.existsSync(".git")) run("git init"); // 무엇이 올라갈지 git status로 볼 수 있게. 커밋은 하지 않는다
 if (kept.length) console.log(`원래 있던 파일은 그대로 뒀어요: ${kept.join(", ")}`);
 if (!run("npm install --no-audit --no-fund")) stop(`뼈대는 만들었는데 설치가 안 됐어요. npm install만 다시 돌려 주세요.${blocked}`);
