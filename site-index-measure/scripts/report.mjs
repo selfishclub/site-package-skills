@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { parseArgs, readJson, MARK } from "./lib.mjs";
+import { parseArgs, readJson, MARK, STEPS, STATUS } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const outDir = path.resolve(args.out || "seo-check");
@@ -15,6 +15,7 @@ const outline = readJson(path.join(outDir, "outline.json"));
 const review = readJson(path.join(outDir, "review.json"));
 const register = readJson(path.join(outDir, "register.json"));
 const measure = readJson(path.join(outDir, "measure.json"));
+const match = readJson(path.join(outDir, "match.json"));
 
 if (!check && !outline) {
   console.error("seo-check/check.json 이 없어요. 먼저 check.mjs 를 돌려 주세요.");
@@ -48,8 +49,8 @@ function techTab() {
 
 // ── 탭 2 · 글 구조 ──
 function structureTab() {
-  if (!outline) return `<p class="empty">아직 글 구조를 뽑지 않았어요.</p>`;
-  let html = "";
+  if (!outline) return matchBlock() || `<p class="empty">아직 글 구조를 뽑지 않았어요.</p>`;
+  let html = matchBlock();
   if (review?.summary) html += `<div class="note">${esc(review.summary)}</div>`;
   for (const p of outline.pages || []) {
     if (p.error) { html += `<h3>${esc(p.url)}</h3><p class="empty">${esc(p.error)}</p>`; continue; }
@@ -58,7 +59,7 @@ function structureTab() {
     if (p.jsOnly) html += `<div class="alert">자바스크립트 없이 보이는 글자가 거의 없어요. AI 봇 눈에는 이 페이지가 비어 보여요.</div>`;
     const now = (p.headings || []).map((h) => `<li class="l${h.level}"><b>H${h.level}</b> ${esc(h.text)}${h.first ? `<small>${esc(h.first)}</small>` : ""}</li>`).join("");
     const rec = (r?.recommended || []).map((h) => `<li class="l${h.level || 2}"><b>H${h.level || 2}</b> ${esc(h.text)}${h.note ? `<small class="hint">← ${esc(h.note)}</small>` : ""}</li>`).join("");
-    html += `<div class="compare"><div><h4>지금</h4><ul class="tree">${now || "<li>제목 태그가 없어요</li>"}</ul></div><div><h4>추천</h4><ul class="tree">${rec || `<li class="empty">Claude가 판단한 뒤 채워져요(review.json)</li>`}</ul></div></div>`;
+    html += `<div class="compare"><div><h4>지금</h4><ul class="tree">${now || "<li>제목 태그가 없어요</li>"}</ul></div><div><h4>추천</h4><ul class="tree">${rec || `<li class="empty">AI가 살펴본 뒤 채워져요(review.json)</li>`}</ul></div></div>`;
     if (r?.items?.length) {
       html += `<div class="cards">` + r.items.map((it) => `<details class="card ${GRADE_CLASS[it.grade] || "info"}" ${it.grade === "fail" ? "open" : ""}><summary>${badge(it.grade)}<span class="name">${esc(it.name)}</span></summary>${it.why ? `<p class="why">왜? ${esc(it.why)}</p>` : ""}${it.now ? `<p><b>지금</b> ${esc(it.now)}</p>` : ""}${it.fix ? `<p><b>이렇게</b> ${esc(it.fix)}</p>` : ""}</details>`).join("") + `</div>`;
     }
@@ -71,26 +72,28 @@ function structureTab() {
 }
 
 // ── 탭 3 · 등록 진행 ──
-const DEFAULT_STEPS = [
-  ["gsc-add", "구글", "서치콘솔에 사이트 추가(URL 접두어)"],
-  ["gsc-verify", "구글", "소유 확인(HTML 태그)"],
-  ["gsc-sitemap", "구글", "사이트맵 제출"],
-  ["gsc-request", "구글", "홈 · 핵심 페이지 색인 요청"],
-  ["bing-import", "빙", "서치콘솔에서 가져오기"],
-  ["naver-add", "네이버", "서치어드바이저에 사이트 추가"],
-  ["naver-verify", "네이버", "소유 확인(HTML 태그)"],
-  ["naver-sitemap", "네이버", "사이트맵 제출"],
-  ["naver-collect", "네이버", "웹 페이지 수집 요청"],
-  ["indexnow", "빙 · 네이버", "IndexNow로 한 번에 알리기"],
-];
 function registerTab() {
   const saved = Object.fromEntries((register?.steps || []).map((s) => [s.id, s]));
-  const rows = DEFAULT_STEPS.map(([id, engine, name]) => {
-    const s = saved[id] || { status: "todo" };
-    const label = { done: "끝", doing: "진행 중", todo: "아직", skip: "건너뜀", fail: "막힘" }[s.status] || s.status;
-    return `<tr><td>${badge(s.status === "fail" ? "fail" : s.status)}</td><td>${esc(engine)}</td><td>${esc(name)}</td><td>${esc(label)}</td><td>${esc(s.at || "")}</td><td>${esc(s.note || "")}</td></tr>`;
-  }).join("");
-  return `<p class="why">왜? 검색엔진에 「새 사이트가 생겼어요」라고 직접 알리는 단계예요. 요청해도 검색에 나오기까지 며칠~몇 주 걸려요.</p><table class="steps"><thead><tr><th></th><th>어디</th><th>할 일</th><th>상태</th><th>언제</th><th>메모</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const list = STEPS.map((d) => ({ ...d, ...(saved[d.id] || { status: "todo" }) }));
+  const here = list.find((s) => !s.extra && !["done", "skip"].includes(s.status));
+  let html = `<ol class="four"><li><b>① 발견</b>이런 주소가 있네<small>사이트맵으로 도와요</small></li><li><b>② 읽기</b>로봇이 글자를 가져가요<small>색인 · 수집 요청으로 불러요</small></li><li><b>③ 색인</b>정리해서 목록에 넣어요<small>검색엔진이 정해요</small></li><li><b>④ 노출</b>검색하면 보여 줄지 정해요<small>검색엔진이 정해요</small></li></ol>
+<p class="why">오늘 할 수 있는 일은 ①과 ②를 돕는 거예요. 검색에 나오기까지 며칠에서 몇 주가 걸리고, 요청했다고 꼭 나오지는 않아요.</p>`;
+  let group = "";
+  for (const s of list) {
+    if (s.group !== group) {
+      if (group) html += `</tbody></table>`;
+      group = s.group;
+      html += `<h3>${esc(group)}</h3><table class="steps"><tbody>`;
+    }
+    html += `<tr class="${here?.id === s.id ? "here" : ""}"><td>${badge(s.status)}</td><td>${esc(s.where)}</td><td>${esc(s.name)}${here?.id === s.id ? ` <b>← 지금 여기</b>` : ""}${s.note ? `<small>${esc(s.note)}</small>` : ""}</td><td>${esc(s.who)}</td><td>${esc(STATUS[s.status] || s.status)}${s.at ? `<small>${esc(s.at)}</small>` : ""}</td></tr>`;
+  }
+  return html + `</tbody></table>`;
+}
+
+// ── PRD와 공개된 사이트 비교 ──
+function matchBlock() {
+  if (!match?.items?.length) return "";
+  return `<h3>PRD대로 나갔나요</h3><p class="why">왜? 검색엔진이 처음 읽어 가는 문구예요. PRD에서 이유를 두고 정한 말이 그대로 있어야 해요.</p><table><tr><th></th><th>무엇</th><th>PRD</th><th>공개된 사이트</th></tr>${match.items.map((m) => `<tr><td>${badge(m.grade)}</td><td>${esc(m.name)}</td><td>${esc(m.prd)}</td><td>${esc(m.site || "없음")}</td></tr>`).join("")}</table>`;
 }
 
 // ── 탭 4 · 측정 ──
@@ -125,7 +128,7 @@ function fixPrompt() {
   const items = (review?.pages || []).flatMap((p) => (p.items || []).filter((i) => i.grade === "fail" || i.grade === "warn").map((i) => i.name));
   if (!fails.length && !warns.length && !items.length) return "";
   const text = `seo-check 리포트를 보고 고쳐 줘.\n먼저 ✕: ${fails.join(", ") || "없음"}\n그다음 △: ${warns.join(", ") || "없음"}\n글 구조: ${[...new Set(items)].join(", ") || "없음"}\n없는 사실 · 숫자 · 후기는 만들지 말고 「✎ 채울 것」으로 남겨 줘. 고친 뒤 무엇을 바꿨는지 표로 보여 줘.`;
-  return `<section class="fix"><h3>Claude에게 이렇게 말하세요</h3><pre id="fix">${esc(text)}</pre><button onclick="navigator.clipboard.writeText(document.getElementById('fix').innerText);this.textContent='복사했어요'">복사</button></section>`;
+  return `<section class="fix"><h3>이렇게 말하세요</h3><pre id="fix">${esc(text)}</pre><button onclick="navigator.clipboard.writeText(document.getElementById('fix').innerText);this.textContent='복사했어요'">복사</button></section>`;
 }
 
 const site = check?.finalUrl || outline?.url || "";
@@ -170,6 +173,13 @@ th{color:var(--muted);font-weight:600}
 .facts th{width:80px}.miss{color:var(--warn)}
 td.blank{min-width:90px}
 .todo li{margin:4px 0}
+.steps td small,.steps td:last-child small{display:block;color:var(--muted);font-size:12px}
+.steps td:first-child{width:36px}.steps td:nth-child(2){width:110px}.steps td:nth-child(4){width:84px}.steps td:last-child{width:110px}
+.steps .here td{background:#e2e545;color:#0a0a0a}.steps .here .mark,.steps .here small{color:#0a0a0a}
+.four{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.four li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:14px}
+.four b{display:block;font-size:16px}.four small{display:block;color:var(--muted);margin-top:6px}
+@media (max-width:640px){.four{grid-template-columns:1fr 1fr}.steps td:nth-child(4){display:none}}
 .fix{margin-top:32px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .fix button{margin-top:8px;border:0;background:var(--accent);color:var(--bg);padding:8px 16px;border-radius:8px;font:inherit;cursor:pointer}
 .empty{color:var(--muted)}.meta{color:var(--muted);font-size:13px;margin-top:16px}

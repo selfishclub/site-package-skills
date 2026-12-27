@@ -2,6 +2,9 @@
 // source와 medium은 한 번 정하면 바꾸지 않는다. 바꾸면 같은 채널이 둘로 나뉘어 세어진다.
 export type Channel = { label: string; source: string; medium: string };
 
+// 어드민을 열었을 때 미리 골라 둘 것: 맨 위 몇 개를, 무슨 일로, 어느 페이지로. links.mjs가 고친다.
+export const PLAN = { path: "/", campaign: "open", picked: 1 };
+
 export const CHANNELS: Channel[] = [
   { label: "인스타 프로필", source: "instagram", medium: "profile" },
   { label: "인스타 릴스", source: "instagram", medium: "reel" },

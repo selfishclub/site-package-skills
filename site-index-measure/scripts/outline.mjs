@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 2단계 · 글 구조 뽑기
 // 페이지마다 제목 순서(H1 → H2 → H3)와 각 칸의 첫 문장, 표 · 목록 · FAQ, 글자로 적힌 사실을 뽑는다.
-// 판단(추천 구조)은 Claude가 이 결과를 보고 한다. 이 스크립트는 「있는 그대로」만 적는다.
+// 판단(추천 구조)은 AI가 이 결과를 보고 한다. 이 스크립트는 「있는 그대로」만 적는다.
 // 사용: node outline.mjs <주소> [--out seo-check] [--pages 5]
 import path from "node:path";
 import {

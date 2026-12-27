@@ -14,6 +14,12 @@ export const dynamic = "force-dynamic";
 
 const PERIODS = [["7", "7일"], ["30", "30일"], ["0", "전체"]] as const;
 const KINDS: Kind[] = ["link", "ai", "search", "social", "referral", "direct"];
+// 앞에서 한 일이 어느 숫자로 나타나는지
+const ROADS: { kind: Kind; title: string; did: string }[] = [
+  { kind: "search", title: "검색에서 찾아왔어요 (SEO)", did: "검색 제목과 설명을 정하고, 구글과 네이버에 색인 등록" },
+  { kind: "ai", title: "AI가 알려 줘서 왔어요 (GEO)", did: "손님 질문을 글 제목으로, 바로 답하는 첫 문장" },
+  { kind: "link", title: "내가 올린 링크로 왔어요 (UTM)", did: "알릴 곳마다 이름표가 다른 링크" },
+];
 const name = (source: string) => SOURCE_LABEL[source] ?? source;
 const spot = (source: string, medium: string) =>
   CHANNELS.find((c) => c.source === source && c.medium === medium)?.label ?? (medium || "–");
@@ -62,6 +68,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <b>{data.kinds.find((x) => x.kind === k)?.visits ?? 0}</b><span>{KIND_LABEL[k]}</span>
               </div>
             ))}
+          </section>
+
+          <section>
+            <h2>앞에서 한 일이 숫자로 보여요</h2>
+            <div className={s.roads}>
+              {ROADS.map((r) => (
+                <div key={r.kind}><b>{data.kinds.find((x) => x.kind === r.kind)?.visits ?? 0}</b><h3>{r.title}</h3><p>{r.did}</p></div>
+              ))}
+            </div>
+            <p className={s.note}>검색과 AI는 0에서 시작하는 게 보통이에요. 색인되기까지 며칠에서 몇 주가 걸려요.</p>
           </section>
 
           <section>

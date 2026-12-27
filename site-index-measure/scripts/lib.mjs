@@ -248,3 +248,22 @@ export function readJson(file, fallback = null) {
 }
 
 export const MARK = { pass: "○", warn: "△", fail: "✕", todo: "☐", info: "·" };
+
+// 색인 등록 단계(진행 지도와 리포트가 함께 쓴다). who: 누가 하는 일인지
+export const STEPS = [
+  { id: "ready", group: "문 열렸나 보기", where: "내 사이트", name: "열리는지, PRD대로인지 확인", who: "AI" },
+  { id: "login", group: "사이트 알리기", where: "구글 · 네이버", name: "로그인", who: "나" },
+  { id: "gsc-add", group: "사이트 알리기", where: "구글", name: "사이트 추가하고 확인 태그 받기", who: "AI" },
+  { id: "naver-add", group: "사이트 알리기", where: "네이버", name: "사이트 추가하고 확인 태그 받기", who: "AI" },
+  { id: "tags-deploy", group: "주인 확인받기", where: "내 사이트", name: "태그 두 개를 넣고 한 번만 배포", who: "AI + 나" },
+  { id: "gsc-verify", group: "주인 확인받기", where: "구글", name: "확인 누르기", who: "묻고 AI" },
+  { id: "naver-verify", group: "주인 확인받기", where: "네이버", name: "소유확인 누르기 (보안문자는 내가)", who: "묻고 AI" },
+  { id: "gsc-sitemap", group: "읽어 가게 하기", where: "구글", name: "사이트맵 제출", who: "묻고 AI" },
+  { id: "naver-sitemap", group: "읽어 가게 하기", where: "네이버", name: "사이트맵 제출", who: "묻고 AI" },
+  { id: "gsc-request", group: "읽어 가게 하기", where: "구글", name: "색인 생성 요청", who: "묻고 AI" },
+  { id: "naver-collect", group: "읽어 가게 하기", where: "네이버", name: "웹 페이지 수집 요청", who: "묻고 AI" },
+  { id: "measure-plan", group: "나중에 비교하기", where: "내 기록", name: "질문 3개와 다시 잴 날 적기", who: "AI" },
+  { id: "bing-import", group: "시간이 남으면", where: "빙", name: "구글에서 가져오기", who: "나", extra: true },
+  { id: "indexnow", group: "시간이 남으면", where: "빙 · 네이버", name: "IndexNow로 알리기", who: "묻고 AI", extra: true },
+];
+export const STATUS = { done: "끝", doing: "하는 중", todo: "아직", skip: "건너뜀", fail: "막힘" };

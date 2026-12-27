@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { CHANNELS } from "../../lib/inflow/channels";
+import { CHANNELS, PLAN } from "../../lib/inflow/channels";
 import { cleanTag } from "../../lib/inflow/classify";
 import s from "./admin.module.css";
 
 export default function LinkMaker({ siteUrl }: { siteUrl: string }) {
-  const [path, setPath] = useState("/");
-  const [campaign, setCampaign] = useState("open");
-  const [picked, setPicked] = useState<number[]>([0]);
+  const [path, setPath] = useState(PLAN.path);
+  const [campaign, setCampaign] = useState(PLAN.campaign);
+  const [picked, setPicked] = useState<number[]>(CHANNELS.slice(0, PLAN.picked).map((_, i) => i));
   const [copied, setCopied] = useState("");
 
   const toggle = (i: number) =>
