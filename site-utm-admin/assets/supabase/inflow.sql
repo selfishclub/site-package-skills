@@ -1,4 +1,4 @@
--- 유입 어드민: 방문 기록 표 하나와 합계를 내는 함수 하나
+-- 내 사이트 어드민. 먼저 메인인 유입: 방문 기록 표 하나와 합계를 내는 함수 하나
 -- Supabase > SQL Editor에 통째로 붙여 넣고 Run. 여러 번 돌려도 기록은 지워지지 않아요.
 
 create table if not exists public.visits (

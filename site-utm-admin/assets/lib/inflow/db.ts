@@ -14,7 +14,10 @@ export type Summary = {
   recent: { visited_at: string; path: string; kind: Kind; source: string; medium: string; campaign: string }[];
 };
 
-async function call(path: string, body: unknown, prefer?: string): Promise<Response> {
+type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; prefer?: string; keep?: number };
+
+// keep: 몇 초 동안 다시 묻지 않을지. 적지 않으면 늘 새로 읽는다
+export async function call(path: string, { method = "POST", body, prefer, keep }: Options = {}): Promise<Response> {
   if (typeof window !== "undefined") throw new Error("서버에서만 쓸 수 있어요");
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
   const key = process.env.SUPABASE_SECRET_KEY?.trim();
@@ -26,7 +29,8 @@ async function call(path: string, body: unknown, prefer?: string): Promise<Respo
   if (prefer) headers.prefer = prefer;
 
   const res = await fetch(`${url}/rest/v1/${path}`, {
-    method: "POST", headers, body: JSON.stringify(body), cache: "no-store",
+    method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    ...(keep ? { next: { revalidate: keep } } : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`Supabase ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -34,9 +38,9 @@ async function call(path: string, body: unknown, prefer?: string): Promise<Respo
 }
 
 export async function saveVisit(visit: Visit): Promise<void> {
-  await call("visits", visit, "return=minimal");
+  await call("visits", { body: visit, prefer: "return=minimal" });
 }
 
 export async function getSummary(days: number): Promise<Summary> {
-  return (await call("rpc/visit_summary", { p_days: days })).json();
+  return (await call("rpc/visit_summary", { body: { p_days: days } })).json();
 }

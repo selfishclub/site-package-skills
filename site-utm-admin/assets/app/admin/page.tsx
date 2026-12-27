@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isLoggedIn, isPasswordReady, MIN_LENGTH } from "../../lib/inflow/auth";
-import { CHANNELS } from "../../lib/inflow/channels";
-import { KIND_LABEL, SOURCE_LABEL, type Kind } from "../../lib/inflow/classify";
+import { KIND_LABEL, type Kind } from "../../lib/inflow/classify";
 import { getSummary, type Summary } from "../../lib/inflow/db";
 import { logOutAction } from "./actions";
+import { BLOCKS } from "./blocks";
 import LinkMaker from "./LinkMaker";
 import LoginForm from "./LoginForm";
+import Table, { name, spot, time } from "./Table";
 import s from "./admin.module.css";
 
-export const metadata: Metadata = { title: "유입 어드민", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "내 사이트 어드민", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const PERIODS = [["7", "7일"], ["30", "30일"], ["0", "전체"]] as const;
@@ -20,11 +21,6 @@ const ROADS: { kind: Kind; title: string; did: string }[] = [
   { kind: "ai", title: "AI가 알려 줘서 왔어요 (GEO)", did: "손님 질문을 글 제목으로, 바로 답하는 첫 문장" },
   { kind: "link", title: "내가 올린 링크로 왔어요 (UTM)", did: "알릴 곳마다 이름표가 다른 링크" },
 ];
-const name = (source: string) => SOURCE_LABEL[source] ?? source;
-const spot = (source: string, medium: string) =>
-  CHANNELS.find((c) => c.source === source && c.medium === medium)?.label ?? (medium || "–");
-const time = (iso: string) =>
-  new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
@@ -33,12 +29,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!isPasswordReady()) {
     return (
       <main className={s.page}>
-        <h1>유입 어드민</h1>
+        <h1>내 사이트 어드민</h1>
         <p>환경변수 <code>ADMIN_PASSWORD</code>에 {MIN_LENGTH}자 이상 비밀번호를 넣고 다시 배포하면 열려요.</p>
       </main>
     );
   }
-  if (!(await isLoggedIn())) return <main className={s.page}><h1>유입 어드민</h1><LoginForm /></main>;
+  if (!(await isLoggedIn())) return <main className={s.page}><h1>내 사이트 어드민</h1><LoginForm /></main>;
 
   const asked = (await searchParams).days;
   const days = PERIODS.some(([d]) => d === asked) ? String(asked) : "30";
@@ -49,19 +45,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <main className={s.page}>
       <header className={s.head}>
-        <div><h1>유입 어드민</h1><p>어디서 몇 번 들어왔는지 봐요. 한 번 들어올 때 한 번 세요.</p></div>
+        <div><h1>내 사이트 어드민</h1><p>손님이 어디서 왔는지 보고, 다음에 할 일을 정해요.</p></div>
         <form action={logOutAction}><button>나가기</button></form>
       </header>
 
       <nav className={s.tabs} aria-label="기간">
         {PERIODS.map(([d, label]) => <Link key={d} href={`/admin?days=${d}`} aria-current={d === days ? "page" : undefined}>{label}</Link>)}
       </nav>
+      {BLOCKS.length > 0 && (
+        <nav className={s.jump} aria-label="바로 가기">
+          <a href="#inflow">유입 · UTM</a>
+          {BLOCKS.map((b) => <a key={b.id} href={`#${b.id}`}>{b.title}</a>)}
+        </nav>
+      )}
 
       {!data ? (
         <p className={s.error} role="alert">기록을 불러오지 못했어요. Supabase 주소와 열쇠, SQL을 실행했는지 확인해 주세요.</p>
       ) : (
         <>
-          <section className={s.cards} aria-label="한눈에 보기">
+          <section id="inflow" className={s.cards} aria-label="한눈에 보기">
             <div className={s.total}><b>{data.total}</b><span>전체 방문</span></div>
             {KINDS.map((k) => (
               <div key={k} className={k === "ai" ? s.ai : undefined}>
@@ -107,6 +109,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <LinkMaker siteUrl={siteUrl} />
       </section>
 
+      {BLOCKS.map(({ id, title, Panel }) => (
+        <section key={id} id={id} className={s.block}><h2>{title}</h2><Panel days={Number(days)} /></section>
+      ))}
+
       {data && (
         <section>
           <h2>최근 방문 20개</h2>
@@ -115,17 +121,5 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </section>
       )}
     </main>
-  );
-}
-
-function Table({ head, rows, empty }: { head: string[]; rows: (string | number)[][]; empty: string }) {
-  if (!rows.length) return <p className={s.empty}>{empty}</p>;
-  return (
-    <div className={s.scroll}>
-      <table>
-        <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === "number" ? s.num : undefined}>{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
   );
 }

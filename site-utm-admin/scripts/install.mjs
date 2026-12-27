@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// 유입 어드민 파일을 지금 사이트에 넣는다. 이미 있는 파일은 절대 덮어쓰지 않는다.
-// 사용: node install.mjs [사이트 폴더] [--dry]
+// 어드민을 지금 사이트에 넣는다. 유입 · UTM은 늘 들어가고, 고른 칸을 그 아래에 붙인다.
+// 사용: node install.mjs [사이트 폴더] [--with clicks,leads,texts] [--dry]
+// 나중에 칸을 더할 때도 같은 명령을 쓴다. 이미 있는 파일은 덮어쓰지 않는다.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const dry = args.includes("--dry");
-const root = path.resolve(args.find((a) => !a.startsWith("--")) ?? ".");
-const assets = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
+const withAt = args.indexOf("--with");
+const root = path.resolve(args.find((a, i) => !a.startsWith("--") && !(withAt >= 0 && i === withAt + 1)) ?? ".");
+const skill = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const assets = path.join(skill, "assets");
+const MARK = "// install.mjs가 쓰는 파일.";
 const stop = (msg) => { console.error(`멈춤: ${msg}`); process.exit(1); };
 
 let pkg;
@@ -23,26 +27,49 @@ if (!fs.existsSync(path.join(root, "tsconfig.json"))) stop("TypeScript 사이트
 const base = ["", "src"].find((d) => fs.existsSync(path.join(root, d, "app")));
 if (base === undefined) stop("app 폴더가 없어요. App Router를 쓰는 사이트여야 해요.");
 
+// 어떤 칸을 붙일지: 이미 붙어 있던 칸 + 이번에 고른 칸
+const ALL = fs.readdirSync(path.join(skill, "blocks")).filter((d) => fs.existsSync(path.join(skill, "blocks", d, "block.json")));
+const asked = withAt >= 0 ? String(args[withAt + 1] ?? "").split(",").map((x) => x.trim()).filter(Boolean) : [];
+const unknown = asked.filter((x) => !ALL.includes(x));
+if (unknown.length || (withAt >= 0 && !asked.length)) stop(`고를 수 있는 칸은 ${ALL.join(", ")}예요.${unknown.length ? ` 「${unknown.join(", ")}」은 없어요.` : ""}`);
+const adminDir = path.join(root, base, "app", "admin");
+const registry = path.join(adminDir, "blocks.ts");
+const ours = fs.existsSync(registry) && fs.readFileSync(registry, "utf8").startsWith(MARK);
+const before0 = ours ? [...fs.readFileSync(registry, "utf8").matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]) : [];
+const blocks = [...new Set([...before0, ...asked])];
+const info = Object.fromEntries(ALL.map((b) => [b, JSON.parse(fs.readFileSync(path.join(skill, "blocks", b, "block.json"), "utf8"))]));
+
 const list = (dir) => fs.readdirSync(dir, { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? list(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-const plan = list(assets).filter((f) => path.basename(f) !== "env.example").map((from) => {
-  const rel = path.relative(assets, from);
-  return { from, to: path.join(root, rel.startsWith("supabase") ? "" : base, rel) };
-});
+const from = (dir) => list(dir)
+  .filter((f) => !["env.example", "blocks.ts", "block.json", "block.sql", ".DS_Store"].includes(path.basename(f)) && !path.relative(dir, f).startsWith("supabase"))
+  .map((f) => ({ from: f, to: path.join(root, base, path.relative(dir, f)) }));
+const plan = [...from(assets), ...asked.flatMap((b) => from(path.join(skill, "blocks", b)))];
 
+// 처음 넣을 때 겹치는 것이 있으면 멈춘다. 이미 이 어드민이 있으면 고쳐 둔 파일을 그대로 두고 새 칸만 더한다
 const different = plan.filter(({ from, to }) => fs.existsSync(to) && !fs.readFileSync(to).equals(fs.readFileSync(from)));
-const adminDir = path.join(root, base, "app", "admin");
-const otherAdmin = fs.existsSync(adminDir) && !fs.existsSync(path.join(adminDir, "admin.module.css"));
-if (different.length || otherAdmin) {
-  const names = otherAdmin ? ["app/admin (이미 다른 어드민이 있어요)"] : different.map(({ to }) => path.relative(root, to));
-  stop(`내용이 다른 파일이 이미 있어서 아무것도 바꾸지 않았어요.\n- ${names.join("\n- ")}`);
-}
+if (!ours && fs.existsSync(adminDir)) stop("app/admin에 이미 다른 어드민이 있어서 아무것도 바꾸지 않았어요.");
+if (!ours && different.length) stop(`내용이 다른 파일이 이미 있어서 아무것도 바꾸지 않았어요.\n- ${different.map(({ to }) => path.relative(root, to)).join("\n- ")}`);
 
 for (const { from, to } of plan) {
   const isNew = !fs.existsSync(to);
-  console.log(`${isNew ? "새로" : "그대로"} ${path.relative(root, to)}`);
+  if (isNew) console.log(`새로 ${path.relative(root, to)}`);
   if (isNew && !dry) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); }
 }
+if (different.length) console.log(`고쳐 둔 파일은 그대로 뒀어요: ${different.map(({ to }) => path.relative(root, to)).join(", ")}`);
+
+// 칸 목록과 SQL은 고른 칸에 맞춰 다시 쓴다
+const write = (file, body) => {
+  console.log(`맞춤 ${path.relative(root, file)}`);
+  if (!dry) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); }
+};
+const own = blocks.filter((b) => !info[b]);
+if (own.length) console.log(`직접 만든 칸(${own.join(", ")})이 있어서 칸 목록은 고치지 않았어요. 새 칸을 app/admin/blocks.ts에 손으로 더해 주세요.`);
+else write(registry, fs.readFileSync(path.join(assets, "app", "admin", "blocks.ts"), "utf8")
+  .replace('import type { ComponentType } from "react";\n', (m) => m + blocks.map((b) => `import ${info[b].panel} from "./${info[b].panel}";\n`).join(""))
+  .replace("Block[] = [];", () => blocks.length ? `Block[] = [\n${blocks.map((b) => `  { id: "${b}", title: "${info[b].title}", Panel: ${info[b].panel} },`).join("\n")}\n];` : "Block[] = [];"));
+const main = fs.readFileSync(path.join(assets, "supabase", "inflow.sql"), "utf8");
+write(path.join(root, "supabase", "admin.sql"), [main.replace(/\nnotify pgrst[^\n]*\n?$/, "\n"), ...blocks.filter((b) => info[b]).map((b) => fs.readFileSync(path.join(skill, "blocks", b, "block.sql"), "utf8")), "notify pgrst, 'reload schema';\n"].join("\n"));
 
 // 열쇠를 적을 파일. 값은 사람이 직접 넣는다
 const envFile = path.join(root, ".env.local");
@@ -62,4 +89,4 @@ if (!/^\/?\.env(\*|\.local|\*\.local|\.\*)\s*$/m.test(ignore)) {
   console.log(".gitignore에 .env*.local 추가");
   if (!dry) fs.writeFileSync(ignoreFile, ignore + (ignore && !ignore.endsWith("\n") ? "\n" : "") + ".env*.local\n");
 }
-console.log(dry ? "\n미리 보기예요. 바꾼 것은 없어요." : "\n다음: 루트 layout의 <body> 안에 <VisitTracker />를 넣고, supabase/inflow.sql을 Supabase에서 실행하세요.");
+console.log(dry ? "\n미리 보기예요. 바꾼 것은 없어요." : `\n다음\n- 루트 layout의 <body> 안에 <VisitTracker />를 넣으세요.\n${asked.map((b) => `- [${info[b].title}] ${info[b].next}\n`).join("")}- supabase/admin.sql을 Supabase에서 실행하세요. 이미 했어도 한 번 더 돌리면 새 칸만 더해지고 기록은 그대로예요.`);

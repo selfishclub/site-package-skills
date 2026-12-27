@@ -2,13 +2,15 @@
 
 한 번에 한 단계만 안내하고, 사람이 「했어요」라고 하면 다음으로 간다. 화면 글자는 조금씩 바뀔 수 있으니 안 보이면 캡처를 받아서 같이 찾는다.
 
-## 1. 방문 기록 표 만들기
+## 1. 저장할 표 만들기
 1. supabase.com에서 내 프로젝트를 연다. 없으면 새로 만든다(지역은 Seoul 추천).
 2. 왼쪽 **SQL Editor** → 새 쿼리
-3. 사이트 폴더의 `supabase/inflow.sql`을 통째로 복사해 붙이고 **Run**
-4. 오류 없이 끝나면 된다. **Table Editor**에 `visits`가 보인다.
+3. 사이트 폴더의 `supabase/admin.sql`을 통째로 복사해 붙이고 **Run**
+4. 오류 없이 끝나면 된다. **Table Editor**에 `visits`가 보인다. 고른 칸에 따라 `clicks`(버튼), `leads`(신청), `site_texts`(글)도 보인다.
 
-파일 내용을 클립보드로 옮겨 줄 수 있다: 맥 `pbcopy < supabase/inflow.sql`, 윈도우 PowerShell `Get-Content supabase/inflow.sql -Encoding utf8 | Set-Clipboard`
+나중에 칸을 더했을 때도 같은 파일을 한 번 더 실행한다. 쌓인 기록은 지워지지 않는다.
+
+파일 내용을 클립보드로 옮겨 줄 수 있다: 맥 `pbcopy < supabase/admin.sql`, 윈도우 PowerShell `Get-Content supabase/admin.sql -Encoding utf8 | Set-Clipboard`
 
 「RLS」라는 말이 나오면: 표를 잠그는 장치다. 이 SQL은 일부러 **아무에게도 열지 않는다.** 내 사이트 서버만 비밀 열쇠로 읽고 쓴다. 경고처럼 보여도 정책을 추가하지 않는다.
 
