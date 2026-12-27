@@ -8,6 +8,7 @@ const dir = process.argv[2] || ".";
 const at = (f) => path.join(dir, f);
 const has = (f) => fs.existsSync(at(f));
 const read = (f) => (has(f) ? fs.readFileSync(at(f), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n") : "");
+const SHOWN = "내 컴퓨터에서 열리는 주소와 「고치고 싶은 곳이 있나요? 없으면 인터넷에 공개할까요?」. 공개 전에 꼭 필요한 것이 비어 있으면 그것 하나만 묻는다";
 const NAMES = ["", "정하기", "소스 모으기", "정보 채우기", "PRD 쓰기", "사이트 만들기", "공개하고 이어 가기"];
 
 function say(step, now, end) {
@@ -29,11 +30,11 @@ function rows(name) {
 if (has("prd.md") && has("package.json")) {
   const live = /^- 공개 확인:[ \t]*https?:\/\//m.test(read("prd.md"));
   if (live) say(6, ["공개 주소를 site-index-measure로 이어서 구글과 네이버에 등록한다", "등록이 끝났으면 site-utm-admin으로 어드민을 만든다"], "이어서 할 일의 첫 질문이나 첫 설명");
-  if (has(".next/BUILD_ID")) say(5, ["references/build.md의 「보여 주기 전 확인」 가운데 남은 것을 끝낸다", "내 컴퓨터에서 띄운 주소와 달라진 것 세 가지를 보여 준다", "고칠 것이 없다고 하면 6단계로 간다"], "「고치고 싶은 곳이 있나요? 없으면 인터넷에 공개할까요?」");
-  say(5, ["references/build.md를 읽고 prd.md의 글을 빠짐없이 화면으로 만든다", "npm run build가 끝까지 되는지 본다", "띄워서 확인하고 주소를 보여 준다"], "내 컴퓨터에서 열리는 주소와 「고치고 싶은 곳이 있나요?」");
+  if (has(".next/BUILD_ID")) say(5, ["references/build.md의 「보여 주기 전 확인」 가운데 남은 것을 끝낸다", "내 컴퓨터에서 띄운 주소와 달라진 것 세 가지를 보여 준다", "고칠 것이 없다고 하면 6단계로 간다"], SHOWN);
+  say(5, ["references/build.md를 읽고 prd.md의 글을 빠짐없이 화면으로 만든다", "npm run build가 끝까지 되는지 본다", "띄워서 확인하고 주소를 보여 준다"], SHOWN);
 }
 if (has("prd.md")) {
-  say(5, ["info-map.mjs --prd와 compare.mjs를 아직 안 돌렸으면 돌린다", "모은 것과 달라진 것 세 가지를 짧게 말한다", "허락을 다시 묻지 말고 start-site.mjs로 사이트 뼈대를 만든 뒤 build.md대로 끝까지 만든다"], "내 컴퓨터에서 열리는 주소와 「고치고 싶은 곳이 있나요?」");
+  say(5, ["info-map.mjs --prd와 compare.mjs를 아직 안 돌렸으면 돌린다", "모은 것과 달라진 것 세 가지를 짧게 말한다", "허락을 다시 묻지 말고 start-site.mjs로 사이트 뼈대를 만든 뒤 build.md대로 끝까지 만든다"], SHOWN);
 }
 
 // ── 만들기 전 ──
@@ -61,7 +62,8 @@ if (!/^네/.test(head("만들기 확인"))) {
   if (rows("손님 질문").filter((r) => r[1]).length !== 3) left.push("손님 질문 3개(3-2)");
   const empty = slots.filter((r) => /^물어볼 것/.test(r[4] || "")).map((r) => r[0]);
   if (empty.length) left.push(`빈칸 다섯 개까지(3-3): ${empty.join(", ")}`);
-  left.push("아직 안 물은 할 일 하나, 분위기, 알릴 곳, 주소(3-4~3-7)");
+  for (const [n, no] of [["할 일 하나", "3-4"], ["분위기", "3-5"], ["알릴 곳", "3-6"], ["사이트 주소", "3-7"]]) if (!head(n)) left.push(`${n}(${no})`);
+  if (!left.length) say(3, ["3-8의 여덟 줄을 보여 준다", "「네」를 받으면 「만들기 확인: 네」로 적고 PRD와 사이트를 이어서 만든다"], "「이대로 만들까요? 「네」라고 하시면 PRD를 쓰고 사이트까지 이어서 만들게요」");
   say(3, [`남은 것을 위에서부터 하나씩 묻는다: ${left.join(" → ")}`, "다 물었으면 3-8의 여덟 줄을 보여 주고 확인받는다. 「네」를 받으면 「만들기 확인: 네」로 적는다"], "남은 것 가운데 첫 질문 하나");
 }
-say(4, ["references/structure.md, why.md, template.md를 읽고 prd.md를 쓴다", "info-map.mjs --prd와 compare.mjs를 돌려 고친다", "멈추지 말고 5단계로 넘어가 사이트를 만든다"], "내 컴퓨터에서 열리는 주소와 「고치고 싶은 곳이 있나요?」");
+say(4, ["references/structure.md, why.md, template.md를 읽고 prd.md를 쓴다", "info-map.mjs --prd와 compare.mjs를 돌려 고친다", "멈추지 말고 5단계로 넘어가 사이트를 만든다"], SHOWN);

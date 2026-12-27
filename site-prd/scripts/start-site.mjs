@@ -47,6 +47,7 @@ fs.rmSync(TMP, { recursive: true, force: true });
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 pkg.name = name;
 fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+if (!fs.existsSync(".git")) run("git init"); // 무엇이 올라갈지 git status로 볼 수 있게. 커밋은 하지 않는다
 if (kept.length) console.log(`원래 있던 파일은 그대로 뒀어요: ${kept.join(", ")}`);
 if (!run("npm install --no-audit --no-fund")) stop(`뼈대는 만들었는데 설치가 안 됐어요. npm install만 다시 돌려 주세요.${blocked}`);
 console.log("\n뼈대가 됐어요. 여기서 멈추지 말고 references/build.md대로 prd.md의 글을 화면으로 만들어 주세요.");

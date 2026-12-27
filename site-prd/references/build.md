@@ -6,6 +6,7 @@
 ## 기본 선택
 - **Next.js(App Router, TypeScript) + Vercel.** 처음 받은 HTML에 글자가 들어 있고, 나중에 어드민을 같은 사이트에 붙일 수 있다.
 - **`package.json`이 없으면 `scripts/start-site.mjs`로 이 폴더에 바로 만든다.** `sources.md`와 `prd.md`가 있는 폴더에서는 `create-next-app`이 「파일이 겹친다」며 멈춘다. 재료를 옮기거나 지우지 않는다. 폴더 이름이 한글이어도 된다. 이미 코드가 있으면 그 방식을 읽고 이어서 만든다.
+- 뼈대에 들어 있는 `AGENTS.md`가 `node_modules/next/dist/docs/`를 보라고 하면 쓰려는 기능의 문서만 짧게 본다. 없으면 그냥 만들고 빌드로 확인한다.
 - 꾸미는 도구는 이미 쓰는 것을 따르고, 없으면 일반 CSS나 Tailwind 중 하나만 쓴다.
 - 본문은 서버에서 그린다. `"use client"`는 누르면 움직이는 작은 조각에만 쓴다.
 - 자주 바뀌는 글(가격, 시간, 소개, FAQ)은 `content/site.ts` 한곳에 모은다. 화면, 검색 설정, 구조화 데이터가 모두 여기서 가져가면 서로 다른 말을 하지 않는다.
@@ -43,7 +44,7 @@ export const siteUrl =
 1. `npm run build`가 끝까지 된다.
 2. 실행한 주소를 `curl`로 받아 HTML의 title, description, H1, H2, 손님 질문 3개의 답이 `prd.md`와 같은지 본다.
 3. `/robots.txt`, `/sitemap.xml`, 없는 주소(404)를 연다.
-4. PRD에 없는 숫자, 후기, 이력이 화면에 없는지 본다. `소스/`, `sources.md`, `info-map.html`이 `public/`이나 깃허브에 들어가지 않는지도 본다(`git status`).
+4. PRD에 없는 숫자, 후기, 이력이 화면에 없는지 본다(마지막으로 고친 날짜는 괜찮다). `소스/`, `sources.md`, `info-map.html`이 `public/`이나 깃허브에 들어가지 않는지도 본다(`git status`).
 5. ✎가 화면에 그대로 나오지 않는지 본다. 모르는 칸은 화면에서 빼고 사용자에게 알린다.
 6. 보여 줄 때 화면만 자랑하지 말고 **PRD에서 달라진 것 세 가지가 어디에 들어갔는지** 짚어 준다: 브라우저 탭의 검색 제목, 질문으로 된 글 제목, 바로 답하는 첫 문장.
 
@@ -53,7 +54,7 @@ export const siteUrl =
 ## 공개하기
 사이트를 보여 준 뒤 **공개해도 된다는 말을 받았을 때만** 한다. 그 뒤로는 로그인만 사람에게 부탁하고 이어서 한다.
 1. `git status`로 `소스/`, `sources.md`, `.env`가 목록에 없는지 본다. 있으면 `.gitignore`부터 고친다.
-2. 커밋하고 깃허브 **비공개** 저장소에 올린다. `gh auth status`가 되면 `gh repo create 이름 --private --source . --push`, 안 되면 로그인을 부탁한다.
+2. 커밋하고(저장소가 아니면 `git init`부터) 깃허브 **비공개** 저장소에 올린다. `gh auth status`가 되면 `gh repo create 이름 --private --source . --push`, 안 되면 로그인을 부탁한다.
 3. Vercel에 연결한다. 둘 중 되는 쪽으로 한다.
    - `npx vercel whoami`가 되면 `npx vercel --prod`. 안 되면 `npx vercel login`을 띄우고 사람이 브라우저에서 로그인한다.
    - 화면으로 하겠다고 하면 vercel.com의 Add New › Project에서 방금 만든 저장소를 고르고 Deploy를 누르게 안내한다.
