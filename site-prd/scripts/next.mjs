@@ -15,7 +15,7 @@ function say(step, now, end) {
   console.log(`지금 ${step}단계 · ${NAMES[step]}\n\n바로 할 일\n${now.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n이번 답의 끝: ${end}`);
   console.log("\n「다음 단계로 갈까요?」라고 묻거나 단계 이름만 알리고 멈추지 않는다.");
   if (step <= 3) console.log("사용자의 답을 받은 뒤라면 마지막 답에 「SEO에는 …」 「GEO에는 …」 「그냥 PRD였다면 …」을 그 사람의 문구로 꼭 쓴 다음 질문한다(references/reflect.md).");
-  if (step === 4 || step === 5) console.log("사이트를 보여 줄 때 reflect.md의 「모아서 보여 주기」 표를 SEO와 GEO 둘 다 채운다. 그림은 references/design.md 3번대로 넣는다. 장바구니와 결제는 만들지 않는다.");
+  if (step === 4 || step === 5) console.log("사이트를 보여 줄 때 reflect.md의 「모아서 보여 주기」 표를 SEO와 GEO 둘 다 채운다. 그림은 references/design.md 3번대로 넣는다. 소개하는 글, 그림, 버튼 하나만 만든다.");
   process.exit(0);
 }
 
