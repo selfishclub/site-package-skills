@@ -32,7 +32,7 @@ function rows(name) {
 if (has("prd.md") && has("package.json")) {
   const live = /^- 공개 확인:[ \t]*https?:\/\//m.test(read("prd.md"));
   if (live) say(6, ["공개 주소를 site-index-measure로 이어서 구글과 네이버에 등록한다", "등록이 끝났으면 site-utm-admin으로 어떤 어드민이 필요한지부터 묻는다"], "이어서 할 일의 첫 질문이나 첫 설명");
-  if (has(".next/BUILD_ID")) say(5, ["references/build.md의 「보여 주기 전 확인」 가운데 남은 것을 끝낸다", "내 컴퓨터에서 띄운 주소와 달라진 것 세 가지를 보여 준다", "고칠 것이 없다고 하면 6단계로 간다"], SHOWN);
+  if (has(".next/BUILD_ID")) say(5, ["references/build.md의 「보여 주기 전 확인」 가운데 남은 것을 끝낸다", "첫 화면을 소스/화면/에 찍어 남기고, prd.md(계획서)를 짚은 뒤 내 컴퓨터에서 띄운 주소와 달라진 것 세 가지를 보여 준다", "고칠 것이 없다고 하면 6단계로 간다. 깃허브를 거치지 않고 references/deploy.md대로 바로 올린다"], SHOWN);
   say(5, ["references/build.md를 읽고 prd.md의 글을 빠짐없이 화면으로 만든다", "npm run build가 끝까지 되는지 본다", "띄워서 확인하고 주소를 보여 준다"], SHOWN);
 }
 if (has("prd.md")) {
