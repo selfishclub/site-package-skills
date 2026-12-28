@@ -84,7 +84,7 @@ verification: {
 },
 ```
 다른 방식의 사이트는 `checks.md`의 「스택별 넣는 자리」를 본다.
-1. 사람에게 배포를 부탁한다.
+1. 「확인 태그 두 개를 넣었어요. 인터넷에 올릴까요?」라고 묻고, 「네」면 `deploy.md`대로 **CLI로 올린다.**
 2. 배포가 끝나면 공개 주소의 HTML에 두 태그가 다 보이는지 확인한다.
    ```bash
    curl -s https://내주소/ | grep -oE '<meta[^>]*site-verification[^>]*>'
@@ -164,7 +164,7 @@ aside session resume <네이버 id> "'요청' > '웹 페이지 수집'에 홈 �
 
 **IndexNow (indexnow)**: 로그인 없이 빙과 네이버에 바뀐 페이지를 알린다. 구글은 받지 않는다. 외부로 보내는 일이라 한 번 묻는다.
 ```bash
-node "$SKILL/scripts/indexnow.mjs" key                       # public/ 에 <키>.txt 생성 → 사람이 배포
+node "$SKILL/scripts/indexnow.mjs" key                       # public/ 에 <키>.txt 생성 → deploy.md대로 올리기
 node "$SKILL/scripts/indexnow.mjs" send https://내주소 --dry   # 보낼 주소 미리 보기
 node "$SKILL/scripts/indexnow.mjs" send https://내주소         # 보내기
 ```

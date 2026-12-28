@@ -3,7 +3,7 @@
 //
 // 1) 키 만들기: node indexnow.mjs key [--public 폴더]
 //    → 사이트의 공개 폴더(public/ · static/ · 없으면 지금 폴더)에 <키>.txt 를 만든다.
-//    → 배포(push)해야 진짜 주소에서 키 파일이 보인다.
+//    → 배포해야 진짜 주소에서 키 파일이 보인다.
 // 2) 알리기:   node indexnow.mjs send <사이트 주소> [--urls 주소1,주소2] [--dry]
 //    → 키 파일이 진짜 주소에 보이는지 먼저 확인하고, 사이트맵의 주소(최대 100개)를 보낸다.
 import fs from "node:fs";
@@ -41,7 +41,7 @@ if (cmd === "key") {
   fs.writeFileSync(file, key);
   writeJson(stateFile, { key, file: path.relative(process.cwd(), file), createdAt: prev?.createdAt || new Date().toISOString() });
   say(`키 파일을 만들었어요: ${path.relative(process.cwd(), file)}`);
-  say("배포(push)한 뒤 `node indexnow.mjs send <사이트 주소>` 로 알려요.");
+  say("배포한 뒤 `node indexnow.mjs send <사이트 주소>` 로 알려요.");
   process.exit(0);
 }
 

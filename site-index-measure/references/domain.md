@@ -56,13 +56,14 @@
 ## Vercel에 연결하기
 | 순서 | 어디서 | 할 일 |
 |---|---|---|
-| 1 | Vercel 프로젝트 › **Settings › Domains** | **Add**를 눌러 산 도메인을 넣는다. `www`도 같이 넣겠냐고 하면 그대로 둔다 |
-| 2 | 같은 화면 | 도메인 산 곳에 넣을 **값**이 나온다. 창을 닫지 않는다 |
+| 1 | 사이트 폴더에서 CLI (AI가 한다) | `npx --yes vercel@latest domains add 산도메인 프로젝트이름`. `www.산도메인`도 같은 방법으로 넣는다 |
+| 2 | CLI (AI가 한다) | `npx --yes vercel@latest domains verify 산도메인`을 돌리면 도메인 산 곳에 넣을 **값**이 나온다. 표로 옮겨 보여 준다 |
 | 3 | Namecheap › **Domain List › Manage › Advanced DNS** | **처음부터 들어 있던 두 줄을 지운다**: `@`의 URL Redirect, `www`의 `parkingpage.namecheap.com`. 남겨 두면 서로 부딪힌다 |
-| 4 | 같은 화면 › **Add New Record** | `A Record` · Host `@` · Value는 Vercel 화면의 숫자 / `CNAME Record` · Host `www` · Value는 Vercel 화면의 글자 |
-| 5 | Vercel 화면 | 초록 표시로 바뀌는지 본다. 보통 30분 안쪽, 길면 하루 |
+| 4 | 같은 화면 › **Add New Record** | `A Record` · Host `@` · Value는 2번에서 나온 숫자 / `CNAME Record` · Host `www` · Value는 2번에서 나온 글자 |
+| 5 | CLI (AI가 한다) | 2번 명령을 다시 돌려 문제가 없다고 나오는지 본다. 보통 30분 안쪽, 길면 하루 |
 
-- **값은 꼭 그 화면에 나온 것을 넣는다.** 블로그에 적힌 숫자는 예전 것일 수 있다. CNAME은 프로젝트마다 다르다.
+- 사용자가 화면으로 하겠다고 하거나 CLI에서 값이 안 나오면 Vercel 프로젝트의 **Settings › Domains › Add**에서 같은 일을 한다. 값도 그 화면에 나온다.
+- **값은 꼭 지금 나온 것을 넣는다.** 블로그에 적힌 숫자는 예전 것일 수 있다. CNAME은 프로젝트마다 다르다.
 - 이미 그 도메인으로 메일을 쓰고 있으면 `MX`와 `TXT` 줄은 건드리지 않는다. 네임서버(Nameservers)를 통째로 바꾸지 않는다. 메일이 끊길 수 있다.
 - `www`가 있는 주소와 없는 주소 가운데 **하나를 대표로** 정하고 나머지는 그쪽으로 넘긴다. Vercel은 `www`를 대표로 권한다. 등록, 사이트맵, 명함에 모두 대표 주소를 쓴다.
 - 자물쇠(https)는 연결되면 Vercel이 저절로 붙인다.
@@ -71,7 +72,7 @@
 | 순서 | 할 일 | 누가 | 끝난 표시 |
 |---|---|---|---|
 | 1 | 위 「Vercel에 연결하기」 | 나 | 새 주소로 사이트가 열린다 |
-| 2 | `NEXT_PUBLIC_SITE_URL`을 쓰고 있으면 새 주소로 바꾸고 다시 배포 | 나 | 새 주소의 `/sitemap.xml`과 대표 주소가 새 도메인이다 |
+| 2 | `NEXT_PUBLIC_SITE_URL`을 쓰고 있으면 새 주소로 바꾸고 다시 배포(`deploy.md`) | 묻고 AI | 새 주소의 `/sitemap.xml`과 대표 주소가 새 도메인이다 |
 | 3 | 옛 주소로 오면 새 주소의 같은 페이지로 넘기기(아래) | AI + 나 | 옛 주소를 열면 새 주소로 간다 |
 | 4 | 구글과 네이버에 **새 주소를 새로 등록** | `register.md` 2~7 | 새 주소로 소유확인, 사이트맵 제출 |
 | 5 | 서치콘솔 옛 속성 › 설정 › **주소 변경**이 보이면 새 주소로 알리기 | 나 | 접수됐다고 나온다. 안 보이면 넘어간다 |

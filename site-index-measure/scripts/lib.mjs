@@ -255,7 +255,7 @@ export const STEPS = [
   { id: "login", group: "사이트 알리기", where: "구글 · 네이버", name: "로그인", who: "나" },
   { id: "gsc-add", group: "사이트 알리기", where: "구글", name: "사이트 추가하고 확인 태그 받기", who: "AI" },
   { id: "naver-add", group: "사이트 알리기", where: "네이버", name: "사이트 추가하고 확인 태그 받기", who: "AI" },
-  { id: "tags-deploy", group: "주인 확인받기", where: "내 사이트", name: "태그 두 개를 넣고 한 번만 배포", who: "AI + 나" },
+  { id: "tags-deploy", group: "주인 확인받기", where: "내 사이트", name: "태그 두 개를 넣고 한 번만 배포", who: "묻고 AI" },
   { id: "gsc-verify", group: "주인 확인받기", where: "구글", name: "확인 누르기", who: "묻고 AI" },
   { id: "naver-verify", group: "주인 확인받기", where: "네이버", name: "소유확인 누르기 (보안문자는 내가)", who: "묻고 AI" },
   { id: "gsc-sitemap", group: "읽어 가게 하기", where: "구글", name: "사이트맵 제출", who: "묻고 AI" },

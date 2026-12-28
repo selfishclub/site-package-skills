@@ -29,4 +29,12 @@ Secret key는 데이터베이스 전체를 여는 열쇠다. 채팅, 카톡, 깃
 사이트 폴더의 `.env.local`을 편집기로 열어 `=` 뒤에 직접 붙이고 저장한다. 맥 파인더에서 안 보이면 `Command + Shift + .`을 누른다. `ADMIN_PASSWORD`는 12자 이상, 다른 곳에서 쓰지 않는 것으로 정한다.
 
 ## 4. Vercel에 넣기
-프로젝트 → **Settings › Environment Variables** → 같은 이름 세 개와 값을 넣는다. Production을 켠다. 그다음 **Deployments**에서 다시 배포한다. 저장만 하면 이미 떠 있는 사이트에는 적용되지 않는다.
+**따로 말이 없으면 CLI로 넣는다.** 사이트 폴더에서 돌린다. `.env.local`에 넣은 세 값을 Production에 그대로 옮기고, 값은 화면에 보여 주지 않는다.
+```bash
+node "$SKILL/scripts/env-up.mjs" --check   # 세 값이 다 있는지만 보기
+node "$SKILL/scripts/env-up.mjs"           # Vercel에 넣기
+npx --yes vercel@latest deploy --prod --yes   # 다시 올려야 적용된다
+```
+연결이나 로그인이 안 됐다고 하면 `deploy.md`를 본다.
+
+사용자가 화면으로 하겠다고 하면: 프로젝트 → **Settings › Environment Variables** → 같은 이름 세 개와 값을 넣고 Production을 켠다. 그다음 다시 배포한다. 저장만 하면 이미 떠 있는 사이트에는 적용되지 않는다.

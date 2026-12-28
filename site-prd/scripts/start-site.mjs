@@ -43,6 +43,11 @@ const lines = new Set(old.split(/\r?\n/).map((l) => l.trim()));
 const mine = ["소스/", "sources.md", "info-map.html", "prd-compare.html", "seo-check/", ".env*"].filter((l) => !lines.has(l) && !fresh.split(/\r?\n/).includes(l));
 fs.writeFileSync(".gitignore", [old.trimEnd(), "# 나만 보는 파일", ...mine, "", fresh.trimEnd(), ""].join("\n").trimStart());
 fs.rmSync(TMP, { recursive: true, force: true });
+// Vercel CLI는 .gitignore를 보지 않는다. 이 파일이 없으면 모아 둔 자료와 .env까지 올라간다
+const PRIVATE = ["소스", "sources.md", "prd.md", "info-map.html", "prd-compare.html", "seo-check", "admin-plan.md", "utm-links.md", ".env*"];
+const hidden = fs.existsSync(".vercelignore") ? fs.readFileSync(".vercelignore", "utf8") : "";
+const more = PRIVATE.filter((l) => !hidden.split(/\r?\n/).map((x) => x.trim()).includes(l));
+if (more.length) fs.writeFileSync(".vercelignore", `${hidden.trimEnd()}\n${more.join("\n")}\n`.trimStart());
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 pkg.name = name;
@@ -56,6 +61,8 @@ const GUIDE = `
 - 어드민, 관리자 페이지, UTM 링크, 방문 경로, 신청 목록: site-utm-admin (바로 만들지 말고 이 스킬의 질문부터 시작한다)
 - 구글과 네이버 색인 등록, 사이트 점검, 매주 측정, 도메인 바꾸기: site-index-measure
 - PRD, 디자인 바꾸기, 글 고치기, 사이트 만들기, 공개, 이어서 하기: site-prd
+
+인터넷에 올릴 때는 따로 말이 없으면 Vercel CLI로 한다. 방법은 세 스킬 모두 references/deploy.md에 있다.
 `;
 const guide = fs.existsSync("AGENTS.md") ? fs.readFileSync("AGENTS.md", "utf8") : "";
 if (!guide.includes("site-utm-admin")) fs.writeFileSync("AGENTS.md", `${guide.trimEnd()}\n${GUIDE}`.trimStart());

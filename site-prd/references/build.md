@@ -58,10 +58,8 @@ export const siteUrl =
 
 ## 공개하기
 사이트를 보여 준 뒤 **공개해도 된다는 말을 받았을 때만** 한다. 그 뒤로는 로그인만 사람에게 부탁하고 이어서 한다.
-1. `git status`로 `소스/`, `sources.md`, `.env`가 목록에 없는지 본다. 있으면 `.gitignore`부터 고친다.
-2. 커밋하고(저장소가 아니면 `git init`부터) 깃허브 **비공개** 저장소에 올린다. `gh auth status`가 되면 `gh repo create 이름 --private --source . --push`, 안 되면 로그인을 부탁한다.
-3. Vercel에 연결한다. 둘 중 되는 쪽으로 한다.
-   - `npx vercel whoami`가 되면 `npx vercel --prod`. 안 되면 `npx vercel login`을 띄우고 사람이 브라우저에서 로그인한다.
-   - 화면으로 하겠다고 하면 vercel.com의 Add New › Project에서 방금 만든 저장소를 고르고 Deploy를 누르게 안내한다.
-4. 받은 주소가 미리보기 주소가 아니라 `이름.vercel.app`인지 본다. `curl`로 열어 검색 제목과 첫 문장, `/sitemap.xml`의 주소가 공개 주소로 나오는지 확인한다. 로그인 화면이 나오면 Vercel의 Deployment Protection을 사람이 확인한다.
+1. `git status`로 `소스/`, `sources.md`, `.env`가 목록에 없는지 본다. 있으면 `.gitignore`부터 고친다. **`.vercelignore`에도 같은 파일이 있어야 한다**(CLI는 `.gitignore`를 보지 않는다).
+2. 커밋하고(저장소가 아니면 `git init`부터) 깃허브 **비공개** 저장소에 올린다. `gh auth status`가 되면 `gh repo create 이름 --private --source . --push`, 안 되면 로그인을 부탁한다. 깃허브에서 막히면 뒤로 미루고 3번부터 한다. 올리는 데 깃허브가 꼭 필요하지는 않다.
+3. **Vercel CLI로 올린다.** 방법을 묻지 않고 `references/deploy.md`대로 한다. 사용자가 깃허브 연동이나 Vercel 화면을 직접 고르면 그 방법으로 한다.
+4. 받은 주소가 미리보기 주소가 아니라 `이름.vercel.app`인지 본다. `curl`로 열어 검색 제목과 첫 문장, `/sitemap.xml`의 주소가 공개 주소로 나오는지 확인한다.
 5. 휴대폰에서 열어 달라고 하고, `prd.md`의 주소를 고치고 `- 공개 확인: https://…`를 적는다. SKILL.md 6단계로 이어 간다.
