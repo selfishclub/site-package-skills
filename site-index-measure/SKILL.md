@@ -91,7 +91,7 @@ node "$SKILL/scripts/progress.mjs" gsc-add done "URL 접두어로 추가"
   ```bash
   node "$SKILL/scripts/measure.mjs" plan prd.md
   ```
-- 시간이 되면 오늘 한 번 물어본 결과를 「시작」으로 적는다. 새 사이트라면 안 나오는 것이 보통이다.
+- 시간이 되면 오늘 한 번 물어본 결과를 「시작」으로 적는다. 구글은 어사이드가 대신 묻는다(아래 「매주」 3번과 같은 명령). 새 사이트라면 안 나오는 것이 보통이다.
 - 적었으면 `progress.mjs measure-plan done`으로 표시한다.
 
 ### 알림 만들기
@@ -138,8 +138,9 @@ node "$SKILL/scripts/match.mjs" <주소> prd.md
 - `outline.json`과 `references/structure.md`로 글 구조를 보고 `seo-check/review.json`에 쓴다. 직접 본 내용만 근거로 삼는다.
 
 ### 3. 같은 질문으로 비교하기
-`references/measure.md`대로 **같은 질문 3개**를 사람이 물어보고 결과를 적는다. 질문을 바꾸면 비교가 안 된다. 적으면 지난번과 달라진 것이 바로 나온다.
+`references/measure.md`대로 **같은 질문 3개**를 묻는다. 질문을 바꾸면 비교가 안 된다. **구글은 어사이드가 대신 묻는다**(로그인하지 않은 창에서). 어사이드가 없거나 구글이 사람인지 확인하면 사람이 시크릿 창에서 묻는다. 결과를 보여 주고 확인받은 뒤에 적는다. 적으면 지난번과 달라진 것이 바로 나온다.
 ```bash
+node "$SKILL/scripts/ask.mjs" https://내주소 --name "내 이름,가게 이름" --show
 node "$SKILL/scripts/measure.mjs" add --q 1 --where ChatGPT --found no --note "다른 곳 세 군데를 소개함"
 ```
 
