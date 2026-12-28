@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 진행 지도: 지금 어디까지 했는지 보여 주고, 끝난 단계를 적는다.
-// 보기: node progress.mjs            적기: node progress.mjs <단계> <done|doing|skip|fail|todo> ["메모"]
+// 보기: node progress.mjs            적기: node progress.mjs <단계> <done|doing|skip|later|fail|todo> ["메모"]
 import path from "node:path";
 import { parseArgs, readJson, writeJson, STEPS, STATUS } from "./lib.mjs";
 
@@ -28,9 +28,9 @@ if (id) {
 const saved = Object.fromEntries(data.steps.map((s) => [s.id, s]));
 const list = STEPS.map((s) => ({ ...s, status: saved[s.id]?.status || "todo", note: saved[s.id]?.note || "" }));
 const main = list.filter((s) => !s.extra);
-const finished = (s) => s.status === "done" || s.status === "skip";
+const finished = (s) => ["done", "skip", "later"].includes(s.status);
 const here = main.find((s) => !finished(s));
-const icon = { done: "✓", doing: "…", skip: "–", fail: "✕", todo: "·" };
+const icon = { done: "✓", doing: "…", skip: "–", later: "↻", fail: "✕", todo: "·" };
 
 console.log("\n① 발견 → ② 읽기 → ③ 색인 → ④ 노출   (오늘은 ①과 ②를 도와요)");
 let group = "";

@@ -14,6 +14,8 @@ const NAMES = ["", "정하기", "소스 모으기", "정보 채우기", "PRD 쓰
 function say(step, now, end) {
   console.log(`지금 ${step}단계 · ${NAMES[step]}\n\n바로 할 일\n${now.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n이번 답의 끝: ${end}`);
   console.log("\n「다음 단계로 갈까요?」라고 묻거나 단계 이름만 알리고 멈추지 않는다.");
+  if (step <= 3) console.log("사용자의 답을 받은 뒤라면 마지막 답에 「SEO에는 …」 「GEO에는 …」 「그냥 PRD였다면 …」을 그 사람의 문구로 꼭 쓴 다음 질문한다(references/reflect.md).");
+  if (step === 4 || step === 5) console.log("사이트를 보여 줄 때 reflect.md의 「모아서 보여 주기」 표를 SEO와 GEO 둘 다 채운다. 그림은 references/design.md 3번대로 넣는다. 장바구니와 결제는 만들지 않는다.");
   process.exit(0);
 }
 
@@ -29,7 +31,7 @@ function rows(name) {
 // ── 만들기 뒤: 앞 단계의 표보다 실제 파일을 먼저 믿는다 ──
 if (has("prd.md") && has("package.json")) {
   const live = /^- 공개 확인:[ \t]*https?:\/\//m.test(read("prd.md"));
-  if (live) say(6, ["공개 주소를 site-index-measure로 이어서 구글과 네이버에 등록한다", "등록이 끝났으면 site-utm-admin으로 어드민을 만든다"], "이어서 할 일의 첫 질문이나 첫 설명");
+  if (live) say(6, ["공개 주소를 site-index-measure로 이어서 구글과 네이버에 등록한다", "등록이 끝났으면 site-utm-admin으로 어떤 어드민이 필요한지부터 묻는다"], "이어서 할 일의 첫 질문이나 첫 설명");
   if (has(".next/BUILD_ID")) say(5, ["references/build.md의 「보여 주기 전 확인」 가운데 남은 것을 끝낸다", "내 컴퓨터에서 띄운 주소와 달라진 것 세 가지를 보여 준다", "고칠 것이 없다고 하면 6단계로 간다"], SHOWN);
   say(5, ["references/build.md를 읽고 prd.md의 글을 빠짐없이 화면으로 만든다", "npm run build가 끝까지 되는지 본다", "띄워서 확인하고 주소를 보여 준다"], SHOWN);
 }

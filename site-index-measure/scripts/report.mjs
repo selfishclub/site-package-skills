@@ -75,7 +75,7 @@ function structureTab() {
 function registerTab() {
   const saved = Object.fromEntries((register?.steps || []).map((s) => [s.id, s]));
   const list = STEPS.map((d) => ({ ...d, ...(saved[d.id] || { status: "todo" }) }));
-  const here = list.find((s) => !s.extra && !["done", "skip"].includes(s.status));
+  const here = list.find((s) => !s.extra && !["done", "skip", "later"].includes(s.status));
   let html = `<ol class="four"><li><b>① 발견</b>이런 주소가 있네<small>사이트맵으로 도와요</small></li><li><b>② 읽기</b>로봇이 글자를 가져가요<small>색인 · 수집 요청으로 불러요</small></li><li><b>③ 색인</b>정리해서 목록에 넣어요<small>검색엔진이 정해요</small></li><li><b>④ 노출</b>검색하면 보여 줄지 정해요<small>검색엔진이 정해요</small></li></ol>
 <p class="why">오늘 할 수 있는 일은 ①과 ②를 돕는 거예요. 검색에 나오기까지 며칠에서 몇 주가 걸리고, 요청했다고 꼭 나오지는 않아요.</p>`;
   let group = "";

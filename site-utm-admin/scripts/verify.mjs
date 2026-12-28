@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// 어드민이 실제로 도는지 본다. 시험 방문 1개를 남긴다(utm_campaign=test).
-// 사용: node verify.mjs http://localhost:3000 [--with clicks,leads,texts]   (leads는 시험 신청 1개도 남긴다)
+// 어드민이 계획표(admin-plan.md)대로 도는지 본다. 사이트 폴더에서 돌린다.
+// 사용: node verify.mjs http://localhost:3000   (UTM이 있으면 시험 방문 1개, leads가 있으면 시험 신청 1개를 남긴다)
+import { readPlan } from "./plan.mjs";
+
 const base = process.argv[2];
 if (!base) { console.error("주소를 넣어 주세요. 예: node verify.mjs http://localhost:3000"); process.exit(1); }
 const { origin } = new URL(base);
-const at = process.argv.indexOf("--with");
-const blocks = at > 0 ? String(process.argv[at + 1] ?? "").split(",").map((x) => x.trim()) : [];
+const plan = readPlan(process.cwd());
+if (plan.problem) { console.error(plan.problem); process.exit(1); }
+const { blocks, utm } = plan;
 const FROM = { referrer: "", source: "test", medium: "verify", campaign: "test" };
 let failed = 0;
 const say = (ok, name, hint = "") => { if (!ok) failed++; console.log(`${ok ? "○" : "✕"} ${name}${ok || !hint ? "" : `\n   → ${hint}`}`); };
@@ -16,10 +19,12 @@ const send = (what, body, headers = { origin }) => fetch(`${origin}/api/inflow/$
 const visit = (headers) => send("visit", {}, headers);
 
 try {
-  const saved = await visit({ origin });
-  say(saved.status === 204, `시험 방문 저장 (${saved.status})`, "서버 기록의 [유입 기록 실패] 줄을 보세요. SQL 실행과 .env.local의 세 값을 확인하세요.");
-  const outside = await visit({ origin: "https://example.com" });
-  say(outside.status === 403, `다른 사이트에서 보낸 기록은 거절 (${outside.status})`);
+  if (utm) {
+    const saved = await visit({ origin });
+    say(saved.status === 204, `시험 방문 저장 (${saved.status})`, "서버 기록의 [유입 기록 실패] 줄을 보세요. SQL 실행과 .env.local의 세 값을 확인하세요.");
+    const outside = await visit({ origin: "https://example.com" });
+    say(outside.status === 403, `다른 사이트에서 보낸 기록은 거절 (${outside.status})`);
+  }
   if (blocks.includes("clicks")) {
     const click = await send("click", { label: "시험 버튼" });
     say(click.status === 204, `시험 버튼 누름 저장 (${click.status})`, "supabase/admin.sql을 다시 실행했는지 보세요.");
@@ -41,12 +46,12 @@ try {
   const home = await (await fetch(origin)).text();
   const scripts = [...new Set([...home.matchAll(/src="(\/_next\/[^"]+\.js[^"]*)"/g)].map((m) => m[1]))];
   const code = (await Promise.all(scripts.map(async (s) => (await fetch(origin + s)).text()))).join("\n");
-  say(code.includes("/api/inflow/visit"), "방문 기록 장치가 첫 화면에 들어 있음", "루트 layout의 <body> 안에 <VisitTracker />를 넣으세요.");
-  if (blocks.includes("clicks")) say(code.includes("/api/inflow/click"), "버튼 기록 장치가 첫 화면에 들어 있음", "루트 layout의 <VisitTracker /> 옆에 <ClickTracker />를 넣으세요.");
+  if (utm) say(code.includes("/api/inflow/visit"), "방문 기록 장치가 첫 화면에 들어 있음", "루트 layout의 <body> 안에 <VisitTracker />를 넣으세요.");
+  if (blocks.includes("clicks")) say(code.includes("/api/inflow/click"), "버튼 기록 장치가 첫 화면에 들어 있음", "루트 layout의 <body> 안에 <ClickTracker />를 넣으세요.");
   if (blocks.includes("clicks")) say(/data-track="[^"]+"/.test(home), "이름을 붙인 버튼이 있음", "세고 싶은 버튼에 data-track=\"카톡 문의\"처럼 넣으세요.");
   say(!/sb_secret_|SUPABASE_SECRET_KEY/.test(home + code), "열쇠가 브라우저 코드에 없음");
 } catch (error) {
   say(false, "주소가 열리지 않음", error.cause?.code ?? error.message);
 }
-console.log(failed ? `\n${failed}개를 고쳐야 해요.` : `\n모두 됐어요.${blocks.includes("leads") ? " 어드민에서 「시험」 신청을 지워 주세요." : ""} 이제 어드민에서 만든 링크를 휴대폰으로 눌러 보세요.`);
+console.log(failed ? `\n${failed}개를 고쳐야 해요.` : `\n모두 됐어요.${blocks.includes("leads") ? " 어드민에서 「시험」 신청을 지워 주세요." : ""}${utm ? " 이제 어드민에서 만든 링크를 휴대폰으로 눌러 보세요." : ""}`);
 process.exitCode = failed ? 1 : 0;

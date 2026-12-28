@@ -2,12 +2,13 @@
 // 물어본 답으로 UTM 링크를 한 번에 만들고, 어드민의 「UTM 링크 만들기」에도 같은 값을 넣는다.
 // 사용: node links.mjs --site https://내주소 --campaign open --to / \
 //        --at "인스타 프로필=instagram/profile" --at "카톡방=kakao/openchat" --at "인스타 릴스=instagram/reel/reel-0103"
-// 사이트 폴더에서 돌리면 utm-links.md를 쓰고, lib/inflow/channels.ts를 맞춘다.
+// 사이트 폴더에서 돌리면 utm-links.md를 쓰고, lib/inflow/channels.ts를 맞춘다. 끝에 --dry를 붙이면 보여 주기만 한다.
 import fs from "node:fs";
 import path from "node:path";
 
 const stop = (msg) => { console.error(msg); process.exit(1); };
-const argv = process.argv.slice(2);
+const dry = process.argv.includes("--dry");
+const argv = process.argv.slice(2).filter((a) => a !== "--dry");
 const opt = { at: [], to: "/", campaign: "open" };
 for (let i = 0; i < argv.length; i += 2) {
   const name = argv[i].replace(/^--/, "");
@@ -56,6 +57,7 @@ ${list.map((l) => `| ${cell(l.label)}${l.content ? ` (${l.content})` : ""} | ${l
 
 올릴 곳마다 자기 링크만 써요. 프로필 링크를 카톡방에 그대로 올리면 나눠 볼 수 없어요.
 `;
+if (dry) { console.log(`${md}\n미리 보기예요. 저장하지 않았어요.`); process.exit(0); }
 fs.writeFileSync("utm-links.md", md);
 console.log(`${md}\n저장: ${path.resolve("utm-links.md")}`);
 

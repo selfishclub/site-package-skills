@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { isLoggedIn, isPasswordReady, MIN_LENGTH } from "../../lib/inflow/auth";
 import { KIND_LABEL, type Kind } from "../../lib/inflow/classify";
 import { getSummary, type Summary } from "../../lib/inflow/db";
+import { UTM } from "../../lib/inflow/utm";
 import { logOutAction } from "./actions";
 import { BLOCKS } from "./blocks";
 import LinkMaker from "./LinkMaker";
@@ -48,13 +49,15 @@ async function Admin({ searchParams }: Props) {
   const asked = (await searchParams).days;
   const days = PERIODS.some(([d]) => d === asked) ? String(asked) : "30";
   let data: Summary | null = null;
-  try { data = await getSummary(Number(days)); }
-  catch (error) { console.error("[유입 어드민]", error instanceof Error ? error.message : error); }
+  if (UTM) {
+    try { data = await getSummary(Number(days)); }
+    catch (error) { console.error("[유입 어드민]", error instanceof Error ? error.message : error); }
+  }
 
   return (
     <main className={s.page}>
       <header className={s.head}>
-        <div><h1>내 사이트 어드민</h1><p>손님이 어디서 왔는지 보고, 다음에 할 일을 정해요.</p></div>
+        <div><h1>내 사이트 어드민</h1><p>{UTM ? "손님이 어디서 왔는지 보고, 다음에 할 일을 정해요." : "내 사이트를 여기서 살펴봐요."}</p></div>
         <form action={logOutAction}><button>나가기</button></form>
       </header>
 
@@ -63,12 +66,12 @@ async function Admin({ searchParams }: Props) {
       </nav>
       {BLOCKS.length > 0 && (
         <nav className={s.jump} aria-label="바로 가기">
-          <a href="#inflow">유입 · UTM</a>
+          {UTM && <a href="#inflow">유입 · UTM</a>}
           {BLOCKS.map((b) => <a key={b.id} href={`#${b.id}`}>{b.title}</a>)}
         </nav>
       )}
 
-      {!data ? (
+      {UTM && (!data ? (
         <p className={s.error} role="alert">기록을 불러오지 못했어요. Supabase 주소와 열쇠, SQL을 실행했는지 확인해 주세요.</p>
       ) : (
         <>
@@ -111,12 +114,14 @@ async function Admin({ searchParams }: Props) {
               rows={data.campaigns.map((r) => [r.campaign, name(r.source), spot(r.source, r.medium), r.content || "–", r.visits])} />
           </section>
         </>
-      )}
+      ))}
 
-      <section>
-        <h2>UTM 링크 만들기</h2>
-        <LinkMaker siteUrl={siteUrl} />
-      </section>
+      {UTM && (
+        <section>
+          <h2>UTM 링크 만들기</h2>
+          <LinkMaker siteUrl={siteUrl} />
+        </section>
+      )}
 
       {BLOCKS.map(({ id, title, Panel }) => (
         <section key={id} id={id} className={s.block}><h2>{title}</h2><Panel days={Number(days)} /></section>

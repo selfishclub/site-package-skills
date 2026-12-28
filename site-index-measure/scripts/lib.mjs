@@ -266,4 +266,4 @@ export const STEPS = [
   { id: "bing-import", group: "시간이 남으면", where: "빙", name: "구글에서 가져오기", who: "나", extra: true },
   { id: "indexnow", group: "시간이 남으면", where: "빙 · 네이버", name: "IndexNow로 알리기", who: "묻고 AI", extra: true },
 ];
-export const STATUS = { done: "끝", doing: "하는 중", todo: "아직", skip: "건너뜀", fail: "막힘" };
+export const STATUS = { done: "끝", doing: "하는 중", todo: "아직", skip: "건너뜀", later: "내일 다시", fail: "막힘" };

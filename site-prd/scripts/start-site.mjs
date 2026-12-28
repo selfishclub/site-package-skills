@@ -53,9 +53,10 @@ const GUIDE = `
 
 아래 일을 부탁받으면 새로 짜지 말고, 먼저 그 스킬의 SKILL.md를 읽고 그대로 따른다. 코덱스는 ~/.agents/skills/, 클로드 코드는 ~/.claude/skills/ 에 있다.
 
-- 어드민, 관리자 페이지, UTM 링크, 방문 경로, 신청 목록: site-utm-admin
+- 어드민, 관리자 페이지, UTM 링크, 방문 경로, 신청 목록: site-utm-admin (바로 만들지 말고 이 스킬의 질문부터 시작한다)
 - 구글과 네이버 색인 등록, 사이트 점검, 매주 측정, 도메인 바꾸기: site-index-measure
-- PRD, 글 고치기, 사이트 만들기, 공개, 이어서 하기: site-prd
+- 결제 붙이기, 통신판매업 신고, 카드사 심사 준비: site-payment
+- PRD, 디자인 바꾸기, 글 고치기, 사이트 만들기, 공개, 이어서 하기: site-prd
 `;
 const guide = fs.existsSync("AGENTS.md") ? fs.readFileSync("AGENTS.md", "utf8") : "";
 if (!guide.includes("site-utm-admin")) fs.writeFileSync("AGENTS.md", `${guide.trimEnd()}\n${GUIDE}`.trimStart());

@@ -6,7 +6,7 @@
 1. supabase.com에서 내 프로젝트를 연다. 없으면 새로 만든다(지역은 Seoul 추천).
 2. 왼쪽 **SQL Editor** → 새 쿼리
 3. 사이트 폴더의 `supabase/admin.sql`을 통째로 복사해 붙이고 **Run**
-4. 오류 없이 끝나면 된다. **Table Editor**에 `visits`가 보인다. 고른 칸에 따라 `clicks`(버튼), `leads`(신청), `site_texts`(글)도 보인다.
+4. 오류 없이 끝나면 된다. **Table Editor**에 `visits`가 보인다(UTM을 안 골라도 표는 생기고 비어 있다). 고른 기능에 따라 `clicks`(버튼), `leads`(신청), `site_texts`(글)도 보인다.
 
 나중에 칸을 더했을 때도 같은 파일을 한 번 더 실행한다. 쌓인 기록은 지워지지 않는다.
 

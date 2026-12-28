@@ -1,5 +1,6 @@
 import { KIND_LABEL } from "../../lib/inflow/classify";
 import { getLeads, STATUS, type Lead } from "../../lib/inflow/leads";
+import { UTM } from "../../lib/inflow/utm";
 import DeleteLead from "./DeleteLead";
 import { setLeadStatus } from "./leadActions";
 import { name, spot, time } from "./Table";
@@ -18,7 +19,7 @@ export default async function LeadsPanel() {
       <p className={s.note}>기간과 상관없이 최근 100개까지 보여요. 새로 온 것 {leads.filter((l) => l.status === "new").length}개. 다 쓴 개인정보는 지워 주세요.</p>
       {leads.map((l) => (
         <article key={l.id} className={s.lead}>
-          <header><b>{l.name}</b><span>{time(l.created_at)} · {KIND_LABEL[l.kind]} · {name(l.source)}{l.medium ? ` · ${spot(l.source, l.medium)}` : ""}</span></header>
+          <header><b>{l.name}</b><span>{time(l.created_at)}{UTM && ` · ${KIND_LABEL[l.kind]} · ${name(l.source)}${l.medium ? ` · ${spot(l.source, l.medium)}` : ""}`}</span></header>
           <p>{l.contact}</p>
           {l.message && <p>{l.message}</p>}
           <div className={s.row}>

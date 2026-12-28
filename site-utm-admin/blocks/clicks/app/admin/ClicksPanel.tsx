@@ -1,5 +1,6 @@
 import { KIND_LABEL } from "../../lib/inflow/classify";
 import { getClicks, type ClickSummary } from "../../lib/inflow/clicks";
+import { UTM } from "../../lib/inflow/utm";
 import Table, { name, spot, time } from "./Table";
 import s from "./admin.module.css";
 
@@ -12,10 +13,10 @@ export default async function ClicksPanel({ days }: { days: number }) {
   }
   return (
     <>
-      <p className={s.note}>많이 들어온 곳과 많이 누른 곳은 다를 수 있어요. 누른 손님이 많은 곳에 먼저 힘을 써요. 한 사람이 여러 번 누르면 여러 번 세요.</p>
+      <p className={s.note}>{UTM && "많이 들어온 곳과 많이 누른 곳은 다를 수 있어요. 누른 손님이 많은 곳에 먼저 힘을 써요. "}한 사람이 여러 번 누르면 여러 번 세요.</p>
       <Table empty="아직 누른 버튼이 없어요." head={["버튼", "누른 횟수", "마지막"]} rows={data.buttons.map((b) => [b.label, b.clicks, time(b.last)])} />
-      <Table empty="아직 방문이 없어요." head={["구분", "온 곳", "자리", "방문", "누름"]}
-        rows={data.sources.map((r) => [KIND_LABEL[r.kind], name(r.source), spot(r.source, r.medium), r.visits, r.clicks])} />
+      {UTM && <Table empty="아직 방문이 없어요." head={["구분", "온 곳", "자리", "방문", "누름"]}
+        rows={data.sources.map((r) => [KIND_LABEL[r.kind], name(r.source), spot(r.source, r.medium), r.visits, r.clicks])} />}
     </>
   );
 }

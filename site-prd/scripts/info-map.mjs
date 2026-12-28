@@ -22,7 +22,7 @@ const read = (f) => fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/<
 const md = read(src);
 
 // ── 정보 칸: references/info.md의 두 표와 같다. 한쪽을 고치면 다른 쪽도 고친다 ──
-const KINDS = ["나를 소개", "가게 · 서비스", "수업 · 모임", "제품", "모음"];
+const KINDS = ["나를 소개", "가게 · 서비스", "수업 · 모임", "상품 소개", "모음"];
 const SLOTS = [
   ["정체", "●●●●●", "처음 만난 사람에게 한 줄로 뭐라고 소개하세요?"],
   ["대상", "●●●●●", "어떤 분이 가장 만족하세요? 안 맞는 분은요?"],
@@ -59,7 +59,8 @@ function rows(text, name) {
 }
 const head = (name) => clean((md.match(new RegExp(`^- ${name}:\\s*(.+)$`, "m")) || [])[1]);
 const site = clean((md.match(/^# (.+)$/m) || [, "내 사이트"])[1]).replace(/\s*소스와 정보 지도$/, "");
-const kind = KINDS.find((k) => flat(head("사이트 종류")).startsWith(flat(k)));
+const kindText = flat(head("사이트 종류")).replace(/^제품/, flat("상품 소개")); // 12월 27일까지 쓴 이름은 「제품」
+const kind = KINDS.find((k) => kindText.startsWith(flat(k)));
 const real = ["있어요", "준비 중", "나를 알려요"].find((r) => flat(head("실제로 있나")).startsWith(flat(r)));
 const sources = rows(md, "모은 소스").filter((r) => /^S\d+/i.test(r[0])).map(([id, what, where, when, how]) => ({ id: id.toUpperCase(), what, where, when, how: how || "" }));
 const picked = rows(md, "소스에서 뽑은 것").filter((r) => r[2]).map(([no, type, text, from, ok]) => ({ no, type, text, from, ok: ok || "아직" }));

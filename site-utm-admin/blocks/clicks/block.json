@@ -1,1 +1,1 @@
-{ "title": "버튼까지 눌렀나요", "panel": "ClicksPanel", "next": "루트 layout의 <VisitTracker /> 옆에 <ClickTracker />를 넣고, 세고 싶은 버튼에 data-track=\"카톡 문의\"처럼 이름을 붙이세요." }
+{ "title": "버튼까지 눌렀나요", "panel": "ClicksPanel", "next": "루트 layout의 <body> 안에 <ClickTracker />를 넣고, 세고 싶은 버튼에 data-track=\"카톡 문의\"처럼 이름을 붙이세요." }
