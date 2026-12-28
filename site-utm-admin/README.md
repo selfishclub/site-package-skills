@@ -83,6 +83,6 @@ site-utm-admin 스킬로 내 사이트 어드민 만들어 줘
 - 사람 수가 아니라 들어온 횟수를 세요
 - 방문에는 이름, 연락처, IP 주소를 저장하지 않아요. 「문의와 신청」을 골랐을 때만 손님이 동의하고 적은 것을 받아요
 - 신청이 와도 알림은 가지 않아요. 어드민을 열어 확인해요
-- 결제는 이 스킬로 붙이지 않아요. [site-payment](../site-payment/README.md)를 쓰세요
+- 결제는 이 스킬로 붙이지 않아요. 쓰던 판매 페이지로 보내는 버튼을 두고, 누른 수를 어드민에서 봐요
 
 단계마다 묻고 확인받는 구조는 지난주 [selfish-mini-admin](https://github.com/selfishclub/selfish-mini-admin)(CC-BY-4.0)을 참고했어요.
