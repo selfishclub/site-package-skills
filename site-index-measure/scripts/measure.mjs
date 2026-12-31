@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // 매주 측정: 잴 날을 정하고, 물어본 결과를 적고, 지난번과 달라진 것을 보여 준다.
 // 보기:   node measure.mjs
-// 정하기: node measure.mjs plan [prd.md] [--weeks 4]        (질문 3개를 가져오고 7일마다 잴 날을 적는다)
+// 정하기: node measure.mjs plan --q1 "아주 넓은 말" --q2 "조금 더 넓은 말" --q3 "사정이 자세한 말" [--focus 3] [--weeks 4]
+//         node measure.mjs plan [prd.md]                      (prd.md의 손님 질문을 그대로 가져온다)
+// 이름표: node measure.mjs layers 2,3,3 [--focus 3]           (이미 재고 있는 질문이 얼마나 넓은지만 붙인다. 질문은 그대로)
 // 적기:   node measure.mjs add --q 1 --where ChatGPT --found yes|no [--note "본 것"]
 // 색인:   node measure.mjs indexed --google 1 --naver 0
 import fs from "node:fs";
@@ -14,6 +16,7 @@ const data = readJson(file, null) || { questions: [], due: [], runs: [] };
 data.runs ||= [];
 data.due = [data.due].flat().filter(Boolean);
 const [cmd, prd] = args._;
+const LAYER = { 1: "아주 넓은 말", 2: "조금 더 넓은 말", 3: "사정이 자세한 말" };
 const stop = (msg) => {
   console.error(msg);
   process.exit(1);
@@ -42,9 +45,23 @@ function run() {
   return r;
 }
 
+// 먼저 챙길 질문을 적는다
+function focus() {
+  if (args.focus === undefined) return;
+  if (!LAYER[args.focus]) stop("--focus 에는 먼저 챙길 질문을 1(아주 넓은 말), 2(조금 더 넓은 말), 3(사정이 자세한 말) 가운데 하나로 적어 주세요.");
+  data.focus = Number(args.focus);
+}
+
 if (cmd === "plan") {
   const src = prd || "prd.md";
-  if (!data.questions.length) {
+  const given = [1, 2, 3].map((n) => args[`q${n}`]);
+  if (!data.questions.length && given.some((q) => q !== undefined)) {
+    if (!given.every((q) => typeof q === "string" && q.trim())) stop("--q1, --q2, --q3 세 개를 모두 적어 주세요. q1이 가장 넓은 말이에요.");
+    if (new Set(given.map((q) => q.trim())).size !== 3) stop("같은 질문이 두 번 있어요. 세 개가 서로 달라야 비교할 수 있어요.");
+    data.questions = given.map((q) => q.trim());
+    data.layers = [1, 2, 3];
+    focus();
+  } else if (!data.questions.length) {
     if (!fs.existsSync(src)) stop(`${src} 이 없어요. 손님 질문 3개를 함께 정한 뒤 measure.json의 questions에 적어 주세요.`);
     const lines = fs.readFileSync(src, "utf8").replace(/\r\n/g, "\n").split("\n");
     const at = lines.findIndex((l) => l.startsWith("## ") && l.includes("손님 질문"));
@@ -58,9 +75,16 @@ if (cmd === "plan") {
   data.start ||= today;
   data.due = Array.from({ length: weeks }, (_, i) => plus(today, (i + 1) * 7));
   writeJson(file, data);
+} else if (cmd === "layers") {
+  if (!data.questions.length) stop("아직 정한 질문이 없어요. 먼저 plan으로 정해 주세요.");
+  const list = String(prd || "").split(",").map((s) => Number(s.trim()));
+  if (list.length !== data.questions.length || !list.every((n) => LAYER[n])) stop(`질문 ${data.questions.length}개의 넓이를 순서대로 적어 주세요. 1 아주 넓은 말, 2 조금 더 넓은 말, 3 사정이 자세한 말. 예: layers 2,3,3`);
+  data.layers = list;
+  focus();
+  writeJson(file, data);
 } else if (cmd === "add") {
   const q = Number(args.q);
-  if (!data.questions.length) stop("먼저 node measure.mjs plan prd.md 로 질문을 정해 주세요.");
+  if (!data.questions.length) stop("먼저 measure.mjs plan 으로 질문 3개를 정해 주세요.");
   if (!(q >= 1 && q <= data.questions.length)) stop(`--q 는 1에서 ${data.questions.length} 사이예요.`);
   if (!args.where || args.where === true) stop("--where 에 물어본 곳을 적어 주세요. 예: --where ChatGPT");
   if (!["yes", "no"].includes(args.found)) stop("--found 는 yes 나 no 로 적어 주세요. 직접 본 것만 적어요.");
@@ -79,14 +103,16 @@ if (cmd === "plan") {
   }
   if (!any) stop("예: node measure.mjs indexed --google 1 --naver 0");
   writeJson(file, data);
-} else if (cmd) stop("쓸 수 있는 것: plan · add · indexed");
+} else if (cmd) stop("쓸 수 있는 것: plan · layers · add · indexed");
 
 // ── 보여 주기 ──
 if (!data.questions.length) {
-  console.log("아직 정한 질문이 없어요. node measure.mjs plan prd.md");
+  console.log("아직 정한 질문이 없어요. 「질문 뭘로 정해」라고 하면 까닭과 함께 제안해요.");
   process.exit(0);
 }
-console.log(`\n손님 질문\n${data.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`);
+const layerOf = (i) => data.layers?.[i];
+console.log(`\n손님 질문\n${data.questions.map((q, i) => `${i + 1}. ${q}${layerOf(i) ? `  [${LAYER[layerOf(i)]}]` : ""}`).join("\n")}`);
+if (data.focus) console.log(`먼저 챙길 질문: ${LAYER[data.focus]}`);
 const last = data.runs.at(-1);
 const prev = data.runs.at(-2);
 if (last) {
@@ -100,6 +126,25 @@ if (last) {
     const change = !was ? "" : was.found === a.found ? " · 지난번과 같음" : a.found ? " · 지난번에는 안 나왔어요" : " · 지난번에는 나왔어요";
     console.log(`  질문 ${a.q} · ${a.where}: ${a.found ? "나왔어요" : "안 나왔어요"}${change}${a.note ? ` (${a.note})` : ""}`);
   }
+}
+// 어디까지 나왔는지 함께 읽는다. 까닭이 아니라 먼저 볼 곳만 알려 준다. 곳마다 결과가 달라서 따로 읽는다
+if (data.layers && last?.answers?.length) {
+  const lines = [];
+  for (const where of [...new Set(last.answers.map((a) => a.where))]) {
+    const seen = {};
+    for (const a of last.answers) if (a.where === where) {
+      const n = layerOf(Number(a.q) - 1);
+      if (n) seen[n] = seen[n] || a.found;
+    }
+    if ([1, 2, 3].some((n) => seen[n] === undefined)) continue; // 셋을 다 물은 곳만
+    lines.push(`  ${where}: ${
+      seen[1] && seen[2] && seen[3] ? "셋 다 나왔어요. 두 주 이어지면 다음 손님을 더해 봐요"
+      : !seen[1] && !seen[2] && !seen[3] ? "아직 셋 다 안 나왔어요. 색인됐는지, 그다음 자세한 질문의 답이 글자로 있는지 봐요"
+      : !seen[3] ? "자세한 질문이 안 나왔어요. 해 본 일이나 사실이 글로 있는지 봐요"
+      : !seen[2] ? "자세한 질문은 나왔어요. 조금 더 넓은 질문에 답하는 글을 챙겨요"
+      : "아주 넓은 질문만 남았어요. 큰 곳들과 겨루는 자리라 오래 걸려요. 사례를 하나씩 늘려요"}`);
+  }
+  if (lines.length) console.log(`\n먼저 볼 곳 (답은 물을 때마다 달라요. 두 주 이어지면 하나만 고쳐요)\n${lines.join("\n")}`);
 }
 // 잴 날에서 3일 안에 쟀으면 그 주는 한 것으로 본다
 const next = data.due.find((d) => !data.runs.some((r) => Math.abs(between(d, r.date)) <= 3 && r.date !== data.start));

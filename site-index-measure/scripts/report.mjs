@@ -97,13 +97,14 @@ function matchBlock() {
 }
 
 // ── 탭 4 · 측정 ──
+const LAYER = { 1: "아주 넓은 말", 2: "조금 더 넓은 말", 3: "사정이 자세한 말" };
 function measureTab() {
   if (!measure?.questions?.length) return `<p class="empty">아직 측정 질문을 정하지 않았어요. 「측정 질문 정해 줘」라고 해 보세요.</p>`;
   const due = [measure.due].flat().filter(Boolean);
   const runs = measure.runs || [];
   let html = `<p class="why">왜? 같은 질문으로 전후를 비교해야 변화가 보여요. 답은 물을 때마다 조금씩 달라요.</p>`;
   if (due.length) html += `<p><b>다시 물어볼 날</b> ${esc(due.join(" · "))}</p>`;
-  html += `<ol>${measure.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>`;
+  html += `<ol>${measure.questions.map((q, i) => `<li>${esc(q)}${measure.layers?.[i] ? ` <span class="why">${esc(LAYER[measure.layers[i]])}</span>` : ""}</li>`).join("")}</ol>`;
   const name = (r) => `${esc(r.label || "")} ${esc(r.date || "")}`.trim();
   const used = [...new Set(runs.flatMap((r) => (r.answers || []).map((a) => a.where)))];
   const places = used.length ? used : ["ChatGPT", "네이버 AI 브리핑"];
@@ -187,7 +188,7 @@ td.blank{min-width:90px}
 <header><h1>내 사이트 검색 점검</h1><p>${esc(site)}</p></header>
 <div class="intro">
 <p><b>왜 하나요?</b> 사이트를 만들어도 검색엔진과 AI가 모르면 아무도 찾아오지 못해요. 여기서 「찾아오고 · 읽고 · 소개할 수 있는지」를 봐요.</p>
-<p><b>SEO</b> 구글 · 네이버 검색 결과 목록에 뜨게 하기 · <b>GEO</b> ChatGPT · 네이버 AI 브리핑 같은 AI 답변에 인용되게 하기. AI도 검색엔진이 모아 둔 페이지를 보고 답하니, SEO가 바닥이에요.</p>
+<p><b>SEO</b> 구글 · 네이버 검색 결과 목록에 뜨게 하기 · <b>AEO</b> 검색 화면 맨 위 AI 답(구글 AI 개요, 네이버 AI 브리핑)에 내 글이 뽑히게 하기 · <b>GEO</b> ChatGPT 같은 AI와 이야기할 때 답에 내가 나오게 하기. 셋 다 내 페이지를 찾아 읽을 수 있어야 시작돼요.</p>
 </div>
 <nav><button class="on" data-t="t1">① 기술 점검</button><button data-t="t2">② 글 구조</button><button data-t="t3">③ 색인 등록</button><button data-t="t4">④ 측정</button></nav>
 <section class="tab on" id="t1"><p class="why">왜? 검색엔진과 AI 봇이 내 사이트에 들어와서 글자를 읽을 수 있는지 봐요. 문이 잠겨 있으면 내용이 좋아도 소용없어요.</p>${techTab()}</section>

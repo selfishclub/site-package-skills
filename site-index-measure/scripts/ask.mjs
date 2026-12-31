@@ -16,7 +16,7 @@ const url = normalizeUrl(args._[0]);
 const names = String(typeof args.name === "string" ? args.name : "").split(",").map((s) => s.trim()).filter((s) => s.length > 1);
 if (!url || !names.length) stop('이렇게 써요: node ask.mjs https://내주소 --name "내 이름,가게 이름"');
 const questions = readJson(path.join(path.resolve(args.out || "seo-check"), "measure.json"), null)?.questions || [];
-if (!questions.length) stop("먼저 node measure.mjs plan prd.md 로 질문을 정해 주세요.");
+if (!questions.length) stop("먼저 measure.mjs plan 으로 질문 3개를 정해 주세요.");
 const only = args.q === undefined ? 0 : Number(args.q);
 if (args.q !== undefined && !(only >= 1 && only <= questions.length)) stop(`--q 는 1에서 ${questions.length} 사이예요.`);
 
