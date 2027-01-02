@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // 알림: 달력에 넣는 파일(.ics)을 만든다. 저절로 요청하거나 측정하지 않는다. 그날 알려 주기만 한다.
 // 사용: node remind.mjs request [https://내주소]      내일 같은 시간, 구글 색인 요청 다시 하기
-//       node remind.mjs measure                        일주일마다 4번, 「이번 주 측정해 줘」
+//       node remind.mjs measure                        매일 14번, 「오늘 측정해 줘」
 import fs from "node:fs";
 import path from "node:path";
 
 const [kind, site = ""] = process.argv.slice(2);
 const KINDS = {
   request: { file: "내일-색인요청", days: 1, title: "구글 색인 생성 요청 다시 하기", text: `서치콘솔 맨 위 URL 검사에 ${site || "내 주소"}를 넣고 「색인 생성 요청」을 한 번만 누르기. 또 한도가 나오면 사이트맵만 두고 기다리기.` },
-  measure: { file: "매주-측정", days: 7, title: "내 사이트 측정하기", text: "사이트 폴더를 열고 「site-index-measure 스킬로 이번 주 측정해 줘」라고 말하기.", rule: "RRULE:FREQ=WEEKLY;COUNT=4" },
+  measure: { file: "매일-측정", days: 1, title: "내 사이트 측정하기 (1분)", text: "사이트 폴더를 열고 「site-index-measure 스킬로 오늘 측정해 줘」라고 말하기. 하루 빠져도 괜찮아요.", rule: "RRULE:FREQ=DAILY;COUNT=14" },
 };
 const k = KINDS[kind];
 if (!k) { console.error("사용: node remind.mjs request [주소]  또는  node remind.mjs measure"); process.exit(1); }
@@ -26,4 +26,4 @@ fs.mkdirSync("seo-check", { recursive: true });
 const out = path.join("seo-check", `${k.file}.ics`);
 fs.writeFileSync(out, ics);
 console.log(`${out}를 만들었어요. 열면 달력에 「${k.title}」 일정이 들어가요.`);
-console.log(`알림 시간: ${start.toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}${k.rule ? "부터 일주일마다 네 번" : ""}`);
+console.log(`알림 시간: ${start.toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}${k.rule ? "부터 매일, 14번" : ""}`);

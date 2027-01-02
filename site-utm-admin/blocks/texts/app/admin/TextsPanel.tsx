@@ -1,4 +1,4 @@
-import { getTexts, TEXTS } from "../../lib/inflow/texts";
+import { getTexts, HIDE, SHOW, TEXTS } from "../../lib/inflow/texts";
 import TextForm from "./TextForm";
 import s from "./admin.module.css";
 
@@ -11,8 +11,8 @@ export default async function TextsPanel() {
   }
   return (
     <>
-      <p className={s.note}>비워서 저장하면 사이트에서 그 자리가 사라져요. 검색 제목과 글 제목은 여기서 바꾸지 않아요.</p>
-      {TEXTS.map((t) => <TextForm key={t.key} name={t.key} label={t.label} value={values[t.key]} />)}
+      <p className={s.note}>글을 비워서 저장하면 그 줄이 사라져요. 「숨기기」로 바꾼 부분은 지워지지 않고 안 보이기만 해요. 검색 제목과 글 제목은 여기서 바꾸지 않아요.</p>
+      {TEXTS.map((t) => <TextForm key={t.key} name={t.key} label={t.label} value={values[t.key]} choices={t.kind === "show" ? [SHOW, HIDE] : undefined} />)}
     </>
   );
 }

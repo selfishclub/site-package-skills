@@ -14,8 +14,8 @@ const NAMES = ["", "정하기", "소스 모으기", "정보 채우기", "PRD 쓰
 function say(step, now, end) {
   console.log(`지금 ${step}단계 · ${NAMES[step]}\n\n바로 할 일\n${now.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n이번 답의 끝: ${end}`);
   console.log("\n「다음 단계로 갈까요?」라고 묻거나 단계 이름만 알리고 멈추지 않는다.");
-  if (step <= 3) console.log("사용자의 답을 받은 뒤라면 마지막 답에 「SEO에는 …」 「GEO에는 …」 「그냥 PRD였다면 …」을 그 사람의 문구로 꼭 쓴 다음 질문한다(references/reflect.md).");
-  if (step === 4 || step === 5) console.log("사이트를 보여 줄 때 reflect.md의 「모아서 보여 주기」 표를 SEO와 GEO 둘 다 채운다. 그림은 references/design.md 3번대로 넣는다. 소개하는 글, 그림, 버튼 하나만 만든다.");
+  if (step <= 3) console.log("사용자의 답을 받은 뒤라면 마지막 답에 「SEO에는 …」 「AEO에는 …」 「GEO에는 …」 「그냥 PRD였다면 …」을 그 사람의 문구로 꼭 쓴 다음 질문한다(references/reflect.md).");
+  if (step === 4 || step === 5) console.log("사이트를 보여 줄 때 reflect.md의 「모아서 보여 주기」 표를 SEO, AEO, GEO 셋 다 채운다. 그림은 references/design.md 3번대로 넣는다. 소개하는 글, 그림, 버튼 하나만 만든다.");
   process.exit(0);
 }
 
@@ -26,6 +26,15 @@ function rows(name) {
   const part = md.split(/^## /m).find((p) => p.split("\n")[0].includes(name)) || "";
   return part.split("\n").filter((l) => l.trim().startsWith("|")).slice(2)
     .map((l) => l.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map(clean));
+}
+
+// ── 이미 공개한 사이트를 고칠 때: references/existing.md 순서 ──
+const old = /^https?:\/\//.test(head("이미 있는 사이트")) && !has("prd.md");
+const tell = (title, now, end) => { console.log(`이미 있는 사이트 고치기 · ${title}\n\n바로 할 일\n${now.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n이번 답의 끝: ${end}`); process.exit(0); };
+if (old && has("site-fix.md")) {
+  const left = read("site-fix.md").split("\n").filter((l) => /^- \[ \]/.test(l)).map((l) => l.replace(/^- \[ \]\s*/, ""));
+  if (left.length) tell("하나씩 고치기", [`다음 것: ${left[0]}`, "references/existing.md 5번대로 고치고 바꾼 앞뒤를 보여 준다", "고쳤으면 site-fix.md의 칸을 [x]로 바꾼다"], "바꾼 앞뒤와 「올릴까요?」. 아직 고르지 않았으면 「1번부터 고쳐 볼까요?」");
+  tell("이어 가기", ["구글과 네이버에 등록했는지 묻고 site-index-measure로 잇는다"], "등록했는지 묻는 질문");
 }
 
 // ── 만들기 뒤: 앞 단계의 표보다 실제 파일을 먼저 믿는다 ──
@@ -40,7 +49,7 @@ if (has("prd.md")) {
 }
 
 // ── 만들기 전 ──
-if (!md) say(1, ["references/interview.md 1단계를 읽는다", "어떤 사이트인지부터 묻는다"], "1-1 질문");
+if (!md) say(1, ["이미 공개한 사이트가 있다고 했으면 references/existing.md를 읽고 주소부터 받는다", "아니면 references/interview.md 1단계를 읽고 어떤 사이트인지부터 묻는다"], "1-1 질문이나 사이트 주소를 달라는 말");
 const missing = ["사이트 종류", "실제로 있나", "보여 줄 하나"].filter((n) => !head(n));
 if (missing.length) say(1, [`아직 안 정한 것을 묻는다: ${missing.join(", ")}`], `「${missing[0]}」를 정하는 질문`);
 
@@ -58,6 +67,13 @@ if (waiting.length) {
 
 const slots = rows("정보 지도").filter((r) => r[0]);
 if (!slots.length) say(3, ["references/info.md를 읽고 확인받은 소스로 정보 칸을 먼저 채운다", "info-map.mjs sources.md --open으로 지도를 보여 준다", "채운 칸 수를 한 줄로 말한다"], "3-1 손님 한 명을 정하는 질문");
+if (old) {
+  const ask = [];
+  if (!head("손님 한 명")) ask.push("손님 한 명(3-1)");
+  if (rows("손님 질문").filter((r) => r[1]).length !== 3) ask.push("단계마다 질문을 뽑아 3개 고르기(3-2)");
+  if (ask.length) tell("손님과 질문 정하기", [`남은 것을 하나씩 묻는다: ${ask.join(" → ")}`, "질문마다 지금 사이트에 답하는 글이 있는지 같이 말한다"], "남은 것 가운데 첫 질문 하나");
+  tell("고칠 곳 정리하기", ["references/existing.md 4번 형식으로 site-fix.md를 쓴다", "잘 되어 있는 것, 빠진 내용, 고칠 순서를 짧게 보여 준다"], "「1번부터 고쳐 볼까요?」");
+}
 if (!/^네/.test(head("만들기 확인"))) {
   const left = [];
   if (!head("손님 한 명")) left.push("손님 한 명(3-1)");

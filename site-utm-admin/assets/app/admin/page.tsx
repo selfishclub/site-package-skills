@@ -20,7 +20,7 @@ const KINDS: Kind[] = ["link", "ai", "search", "social", "referral", "direct"];
 // 앞에서 한 일이 어느 숫자로 나타나는지
 const ROADS: { kind: Kind; title: string; did: string }[] = [
   { kind: "search", title: "검색에서 찾아왔어요 (SEO)", did: "검색 제목과 설명을 정하고, 구글과 네이버에 색인 등록" },
-  { kind: "ai", title: "AI가 알려 줘서 왔어요 (GEO)", did: "손님 질문을 글 제목으로, 바로 답하는 첫 문장" },
+  { kind: "ai", title: "AI가 알려 줘서 왔어요 (AEO · GEO)", did: "손님 질문을 글 제목으로, 바로 답하는 첫 문장, 직접 해 본 이야기" },
   { kind: "link", title: "내가 올린 링크로 왔어요 (UTM)", did: "알릴 곳마다 이름표가 다른 링크" },
 ];
 const siteUrl =

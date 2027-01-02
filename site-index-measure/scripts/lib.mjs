@@ -262,8 +262,45 @@ export const STEPS = [
   { id: "naver-sitemap", group: "읽어 가게 하기", where: "네이버", name: "사이트맵 제출", who: "묻고 AI" },
   { id: "gsc-request", group: "읽어 가게 하기", where: "구글", name: "색인 생성 요청", who: "묻고 AI" },
   { id: "naver-collect", group: "읽어 가게 하기", where: "네이버", name: "웹 페이지 수집 요청", who: "묻고 AI" },
-  { id: "measure-plan", group: "나중에 비교하기", where: "내 기록", name: "질문 3개와 다시 잴 날 적기", who: "AI" },
+  { id: "measure-plan", group: "나중에 비교하기", where: "내 기록", name: "질문 뽑고 3개 골라 처음 재기", who: "AI" },
   { id: "bing-import", group: "시간이 남으면", where: "빙", name: "구글에서 가져오기", who: "나", extra: true },
   { id: "indexnow", group: "시간이 남으면", where: "빙 · 네이버", name: "IndexNow로 알리기", who: "묻고 AI", extra: true },
 ];
 export const STATUS = { done: "끝", doing: "하는 중", todo: "아직", skip: "건너뜀", later: "내일 다시", fail: "막힘" };
+
+// ── 측정: measure.mjs와 report.mjs가 같이 쓴다 ──
+// 손님이 어디까지 왔는지. 「맡길 곳」은 사업에 맞춰 「교육할 사람」 「갈 곳」 「살 것」으로 바꿔 말한다
+export const STAGE = { 1: "알아보는 중", 2: "사례를 찾는 중", 3: "맡길 곳을 찾는 중" };
+// 12월 31일까지 쓰던 이름. 예전 기록을 읽을 때만 쓴다
+export const LAYER = { 1: "아주 넓은 말", 2: "조금 더 넓은 말", 3: "사정이 자세한 말" };
+// 셀피쉬클럽이 정한 숫자다. 공식 기준이 아니다
+export const MEASURE = { before: 7, after: 14, gap: 7, often: 0.6, most: 6 };
+export const betweenDays = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+// AI 답이 안 뜬 날(found가 null)은 세지 않는다
+export const countAnswers = (list) => ({ n: list.length, yes: list.filter((a) => a.found).length });
+
+// 질문 하나를 한 곳에서 물은 기록을 고치기 전과 뒤로 나눈다. 고친 날의 답은 아직 옛 글을 본 것이라 「전」으로 센다
+export function sinceChange(data, q, where) {
+  const list = (data.runs || []).flatMap((r) => (r.answers || []).filter((a) => Number(a.q) === q && a.where === where && a.found !== null).map((a) => ({ ...a, date: r.date })));
+  const mine = (data.changes || []).filter((c) => Number(c.q) === q);
+  const change = mine.at(-1);
+  const from = mine.at(-2)?.date || "";
+  return {
+    list, change, all: countAnswers(list),
+    before: countAnswers(change ? list.filter((a) => a.date > from && a.date <= change.date) : []),
+    after: countAnswers(change ? list.filter((a) => a.date > change.date) : []),
+    recent: countAnswers((change ? list.filter((a) => a.date > change.date) : list).slice(-MEASURE.after)),
+  };
+}
+
+// 전과 뒤가 우연으로도 이만큼 벌어질 수 있는지(피셔의 정확 검정, 양쪽). 작을수록 우연으로 보기 어렵다
+export function fairChance(a, n, b, m) {
+  if (!n || !m) return 1;
+  const lf = (x) => { let s = 0; for (let i = 2; i <= x; i++) s += Math.log(i); return s; };
+  const c = (x, y) => lf(x) - lf(y) - lf(x - y);
+  const k = a + b;
+  const p = (x) => Math.exp(c(n, x) + c(m, k - x) - c(n + m, k));
+  let sum = 0;
+  for (let x = Math.max(0, k - m); x <= Math.min(n, k); x++) if (p(x) <= p(a) * (1 + 1e-9)) sum += p(x);
+  return Math.min(1, sum);
+}

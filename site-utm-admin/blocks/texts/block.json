@@ -1,1 +1,1 @@
-{ "title": "사이트 글 고치기", "panel": "TextsPanel", "next": "lib/inflow/texts.ts에 고치고 싶은 글을 적고, 화면의 그 자리에 <SiteText name=\"notice\" />를 넣으세요." }
+{ "title": "사이트 글 고치기 · 보이기와 숨기기", "panel": "TextsPanel", "next": "lib/inflow/texts.ts에 고치고 싶은 글이나 숨길 부분을 적고, 글 자리에는 <SiteText name=\"notice\" />를, 숨길 부분은 <SiteShow name=\"event\">…</SiteShow>로 감싸세요." }

@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { parseArgs, readJson, MARK, STEPS, STATUS } from "./lib.mjs";
+import { parseArgs, readJson, MARK, STEPS, STATUS, STAGE, LAYER, sinceChange } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const outDir = path.resolve(args.out || "seo-check");
@@ -97,14 +97,14 @@ function matchBlock() {
 }
 
 // ── 탭 4 · 측정 ──
-const LAYER = { 1: "아주 넓은 말", 2: "조금 더 넓은 말", 3: "사정이 자세한 말" };
 function measureTab() {
   if (!measure?.questions?.length) return `<p class="empty">아직 측정 질문을 정하지 않았어요. 「측정 질문 정해 줘」라고 해 보세요.</p>`;
   const due = [measure.due].flat().filter(Boolean);
   const runs = measure.runs || [];
   let html = `<p class="why">왜? 같은 질문으로 전후를 비교해야 변화가 보여요. 답은 물을 때마다 조금씩 달라요.</p>`;
   if (due.length) html += `<p><b>다시 물어볼 날</b> ${esc(due.join(" · "))}</p>`;
-  html += `<ol>${measure.questions.map((q, i) => `<li>${esc(q)}${measure.layers?.[i] ? ` <span class="why">${esc(LAYER[measure.layers[i]])}</span>` : ""}</li>`).join("")}</ol>`;
+  html += `<ol>${measure.questions.map((q, i) => `<li>${esc(q)}${STAGE[measure.stages?.[i]] || LAYER[measure.layers?.[i]] ? ` <span class="why">${esc(STAGE[measure.stages?.[i]] || LAYER[measure.layers?.[i]])}</span>` : ""}</li>`).join("")}</ol>`;
+  if (measure.pool?.length) html += `<details><summary>다음에 더할 질문 ${measure.pool.length}개</summary><ul>${measure.pool.map((p) => `<li>${esc(p.text)}${STAGE[p.stage] ? ` <span class="why">${esc(STAGE[p.stage])}</span>` : ""}</li>`).join("")}</ul></details>`;
   const name = (r) => `${esc(r.label || "")} ${esc(r.date || "")}`.trim();
   const used = [...new Set(runs.flatMap((r) => (r.answers || []).map((a) => a.where)))];
   const places = used.length ? used : ["ChatGPT", "네이버 AI 브리핑"];
@@ -113,11 +113,24 @@ function measureTab() {
     const a = (r.answers || []).find((x) => Number(x.q) === i + 1 && x.where === where);
     return a ? `<td>${badge(a.found ? "pass" : "info")} ${a.found ? "나왔어요" : "안 나왔어요"}${a.note ? `<br>${esc(a.note)}` : ""}</td>` : `<td class="blank"></td>`;
   };
+  if (measure.every === "day" && used.length) {
+    const body = measure.questions.flatMap((q, i) => used.map((w) => {
+      const x = sinceChange(measure, i + 1, w);
+      if (!x.all.n) return "";
+      const count = (c) => (c.n ? `${c.n}번 중 ${c.yes}번` : "아직");
+      const last = x.list.at(-1);
+      return `<tr><td>질문 ${i + 1}</td><td>${esc(w)}</td><td>${x.change ? count(x.before) : count(x.all)}</td><td>${x.change ? count(x.after) : "아직 안 고침"}</td><td>${esc(last.date)} ${last.found ? "나왔어요" : "안 나왔어요"}${last.note ? `<br>${esc(last.note)}` : ""}</td></tr>`;
+    })).join("");
+    html += `<table class="measure"><tr><th>질문</th><th>물어본 곳</th><th>고치기 전</th><th>고친 뒤</th><th>마지막으로 본 것</th></tr>${body}</table>`;
+    if (measure.changes?.length) html += `<h3>고친 것</h3><table><tr><th>날짜</th><th>질문</th><th>무엇을</th></tr>${measure.changes.map((c) => `<tr><td>${esc(c.date)}</td><td>질문 ${esc(c.q)}</td><td>${esc(c.what)}</td></tr>`).join("")}</table>`;
+  } else {
   const rows = measure.questions.flatMap((q, i) => places.map((w) => `<tr><td>질문 ${i + 1}</td><td>${esc(w)}</td>${cols.map((r) => cell(r, i, w)).join("")}</tr>`)).join("");
   html += `<table class="measure"><tr><th>질문</th><th>물어본 곳</th>${cols.map((r) => `<th>${name(r)}</th>`).join("")}</tr>${rows}</table>`;
-  if (runs.some((r) => r.indexed)) {
-    const row = (label, key) => `<tr><td>${label}</td>${runs.map((r) => `<td>${esc(r.indexed?.[key] ?? "–")}</td>`).join("")}</tr>`;
-    html += `<h3>색인된 페이지 수</h3><table><tr><th></th>${runs.map((r) => `<th>${name(r)}</th>`).join("")}</tr>${row("구글", "google")}${row("네이버", "naver")}</table>`;
+  }
+  const seen = runs.filter((r) => r.indexed).slice(-6);
+  if (seen.length) {
+    const row = (label, key) => `<tr><td>${label}</td>${seen.map((r) => `<td>${esc(r.indexed?.[key] ?? "–")}</td>`).join("")}</tr>`;
+    html += `<h3>색인된 페이지 수</h3><table><tr><th></th>${seen.map((r) => `<th>${name(r)}</th>`).join("")}</tr>${row("구글", "google")}${row("네이버", "naver")}</table>`;
   }
   return html;
 }

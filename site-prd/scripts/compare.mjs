@@ -74,7 +74,7 @@ questions.forEach(({ q, a }, i) => {
 
 // ── 화면 ──
 const esc = (s = "") => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const tag = (k = "") => k.split("·").map((x) => x.trim()).filter(Boolean).map((x) => `<span class="tag ${x === "GEO" ? "geo" : ""}">${esc(x)}</span>`).join(" ");
+const tag = (k = "") => k.split("·").map((x) => x.trim()).filter(Boolean).map((x) => `<span class="tag ${{ AEO: "aeo", GEO: "geo" }[x] || ""}">${esc(x)}</span>`).join(" ");
 const result = (label, t, d, on) => `<div class="result ${on ? "on" : ""}"><small>${label}</small><b>${esc(t || "정하지 않음")}</b><p>${esc(d || "정하지 않음")}</p></div>`;
 const words = (list) => `<dl class="words">${list.map(([w, y]) => `<div class="${w.startsWith("뺀 말") ? "out" : ""}"><dt>${esc(w)}</dt><dd>${esc(y)}</dd></div>`).join("")}</dl>`;
 
@@ -108,6 +108,7 @@ h2{font-size:22px;line-height:1.4;letter-spacing:-.02em;margin-bottom:6px}
 .change{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 20px}
 .change h3{font-size:16px}
 .tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--ink);border-radius:5px;padding:0 7px;margin-top:4px}
+.tag.aeo{background:var(--lime)}
 .tag.geo{background:var(--ink);color:#fff}
 .change small{display:block;font-size:13px;color:var(--mute)}
 .change .was{color:var(--mute)}
@@ -128,10 +129,10 @@ ${notes.length ? `<div class="fix"><b>아직 다듬을 곳</b><ul>${notes.map((n
 <p class="note">모양을 보여 주는 예시예요. 실제로는 검색엔진이 제목이나 설명을 다르게 보여 줄 수 있어요.</p></section>
 <section><h2>검색 제목에 왜 이 말을 넣었나요</h2><p class="lead">낱말마다 보고 쓴 손님이 있어요.</p>${words(titleWords)}</section>
 ${descWords.length ? `<section><h2>검색 설명은 이런 궁금증에 답해요</h2><p class="lead">누를지 말지 정하는 손님이 궁금해할 것들이에요.</p>${words(descWords)}</section>` : ""}
-<section><h2>하나씩 견줘 보기</h2><p class="lead">SEO는 검색에서 찾아오게 하는 일, GEO는 AI가 답할 때 가져다 쓰기 쉽게 하는 일이에요.</p>
+<section><h2>하나씩 견줘 보기</h2><p class="lead">SEO는 검색 결과에 뜰 제목과 설명을 정하는 일, AEO는 손님이 묻는 말에 바로 답하는 일, GEO는 AI가 가져다 쓸 내용을 글자로 넣는 일이에요.</p>
 ${diff.map((d) => `<div class="change"><div><h3>${esc(d.what)}</h3>${tag(d.kind)}</div><div class="was"><small>그냥 PRD였다면</small>${esc(d.plain)}</div><div class="now"><small>이 PRD</small>${esc(d.now)}</div><p class="why">${esc(d.why)}</p></div>`).join("")}
 ${same ? `<p class="note">그냥 PRD와 똑같이 정한 것: ${esc(same)}</p>` : ""}</section>
-<section><h2>손님 질문이 사이트의 글이 돼요</h2><p class="lead">질문은 글 제목으로, 답은 바로 아래 첫 문장으로 들어가요. 일주일에 한 번 같은 질문을 검색과 AI에 다시 물어봐요.</p>
+<section><h2>손님 질문이 사이트의 글이 돼요</h2><p class="lead">질문은 글 제목으로, 답은 바로 아래 첫 문장으로 들어가요. 공개한 뒤에는 같은 질문을 매일 AI에 물어봐요.</p>
 ${questions.map(({ q, a, from }) => `<div class="qa"><h3>${esc(q)}</h3><p>${esc(a)}</p>${from ? `<p class="note" style="margin-top:4px">어디서 왔나: ${esc(from)}</p>` : ""}</div>`).join("")}</section>
 ${places.length ? `<section><h2>알린 곳은 어드민에서 다시 만나요</h2><p class="lead">자리마다 이름표가 달라서 어디에서 왔는지 나눠 볼 수 있어요.</p>${words(places.map(([p, u]) => [p, u || ""]))}</section>` : ""}
 <p class="note" style="padding-bottom:50px">이렇게 쓴다고 검색 순위나 AI 답변에 나오는 것이 정해지지는 않아요. 찾는 말과 맞고, 읽고 가져다 쓰기 쉬운 상태로 만드는 거예요.</p>
